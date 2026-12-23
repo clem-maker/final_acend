@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bh1yva2uyrw86"]
+[gd_scene format=3 uid="uid://cll1ueyu7np4n"]
 
 [ext_resource type="PackedScene" uid="uid://jh8o4ehtnfke" path="res://scenes/player.tscn" id="1_pa8r4"]
 [ext_resource type="PackedScene" path="res://scenes/equipment_case.tscn" id="2_15mv3"]
@@ -6,7 +6,9 @@
 [ext_resource type="PackedScene" uid="uid://cuaop8pdtmigg" path="res://scenes/elevator.tscn" id="4_2y5yt"]
 [ext_resource type="PackedScene" uid="uid://c1v8sfippa820" path="res://scenes/fall_zone.tscn" id="5_2os1m"]
 [ext_resource type="PackedScene" uid="uid://bnbk01gwanogf" path="res://recources/meshes/flashlight.glb" id="6_go7sj"]
-[ext_resource type="PackedScene" uid="uid://dg2pfu0qojssq" path="res://scenes/intro/intro_city.tscn" id="7_7gny6"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_o5qli"]
+size = Vector3(30, 0.5, 30)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o5qli"]
 size = Vector3(30, 0.5, 30)
@@ -33,7 +35,7 @@ fog_enabled = true
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.01
 
-[node name="intro_scene" type="Node3D" unique_id=1069385212]
+[node name="level_1" type="Node3D" unique_id=1069385212]
 metadata/_tc_uuid = "1775181212519146509"
 
 [node name="Player" parent="." unique_id=1244505907 instance=ExtResource("1_pa8r4")]
@@ -47,6 +49,9 @@ transform = Transform3D(-0.48748204, 0.069776155, 0.87034047, 0, 0.99680173, -0.
 
 [node name="plattform" type="StaticBody3D" parent="." unique_id=1197693423]
 
+[node name="MeshInstance3D" type="MeshInstance3D" parent="plattform" unique_id=1993894635]
+mesh = SubResource("BoxMesh_o5qli")
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="plattform" unique_id=147187288]
 shape = SubResource("BoxShape3D_o5qli")
 
@@ -55,7 +60,7 @@ transform = Transform3D(1, 0, 0, 0, 0.431832, 0.90195405, 0, -0.90195405, 0.4318
 sky_mode = 1
 
 [node name="Elevator" parent="." unique_id=873541563 instance=ExtResource("4_2y5yt")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.06041646, 2.375, -49.202)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.212999, 2.375, -0.202)
 
 [node name="fall_zone" parent="." unique_id=1429938621 instance=ExtResource("5_2os1m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, 0)
@@ -65,7 +70,5 @@ environment = SubResource("Environment_jyhfs")
 
 [node name="flashlight" parent="." unique_id=1583090316 instance=ExtResource("6_go7sj")]
 transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, -0.259, 1.15, -1.585)
-
-[node name="IntroCity" parent="." unique_id=1327396088 instance=ExtResource("7_7gny6")]
 
 [connection signal="body_entered" from="fall_zone" to="Player" method="_on_fall_zone_body_entered"]
