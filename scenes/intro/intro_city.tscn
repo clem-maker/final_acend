@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dg2pfu0qojssq"]
 
+[ext_resource type="PackedScene" path="res://scenes/elevator.tscn" id="lift"]
 [ext_resource type="Script" uid="uid://cy3u8tugqfgiy" path="res://scenes/intro/intro.gd" id="1"]
 [ext_resource type="Script" uid="uid://x8ppn3gqhm1k" path="res://scenes/intro/district.gd" id="2"]
 [ext_resource type="Script" uid="uid://b7cugjfvsdqjv" path="res://scenes/intro/slot.gd" id="3"]
@@ -106,6 +107,10 @@ shape = SubResource("Post")
 [node name="RightPost" type="CollisionShape3D" parent="MainTowerSlot/Footprint" unique_id=996623506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2, 3.42)
 shape = SubResource("Post")
+
+[node name="Elevator" parent="MainTowerSlot" instance=ExtResource("lift")]
+position = Vector3(0, 0.012, -2.35)
+destination = "res://scenes/main.tscn"
 
 [node name="Threshold" type="Marker3D" parent="MainTowerSlot" unique_id=1181398663]
 

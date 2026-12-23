@@ -109,3 +109,15 @@ func enable_scattering() -> void:
 	haze.volumetric_fog_sky_affect = 0.0
 	haze.volumetric_fog_temporal_reprojection_amount = 0.65
 	camera.environment = haze
+
+
+func restore_power(active: bool) -> void:
+	haze = null
+	original_environment = null
+	aim = camera.global_basis.get_rotation_quaternion()
+	powered = active
+	charge = 1.0 if active else 0.0
+	visible = active
+	set_process(active)
+	if active:
+		enable_scattering()

@@ -56,6 +56,7 @@ func _ready() -> void:
 	if not local:
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	add_to_group("local_player")
 	camera.fov = normal_fov
 	ray.add_exception(self)
 	# Only test the overhead volume added by standing, never the floor contact.

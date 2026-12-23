@@ -179,8 +179,6 @@ func avenue() -> void:
 			lamp(6.65*side,z,side,z in [56,26,-11],side==-1 and z in [56,26,-11])
 		for z in [58,59.7,61.4,47.5,49.2,28,21,15,8,-9,-14,-21,-28]:
 			bollard(side*6.38,z,WALK)
-		for z in [52,22,-23]:
-			planter(side*5.0,z)
 		for z in [36,0,-36]:
 			for x in [12,33]:
 				lamp(x*side,z+7.0,side,x==33)
@@ -193,13 +191,3 @@ func avenue() -> void:
 			planter(37.4*side,z+4,WALK)
 		lamp(side*7.5,-44,side,true,true)
 		lamp(side*19,-43,side,false)
-	# Staggered traffic filters leave alternating escape gaps and clear pavements.
-	for s in [-1,1]:
-		var z := 18 if s<0 else -17
-		for i in 4:
-			planter(s*(4.9-2.0*i),z)
-		for x in [-2.55,5.65]:
-			bollard(x*s,z+1.5)
-		for i in 3:
-			put("Stairs_Rails_Metal_Straight_1",Vector3(s*(4.9-2*i),.6,z))
-			solid(Vector3(s*(4.9-2*i),.59,z),Vector3(1.95,1.04,1),"Barrier")
