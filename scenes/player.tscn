@@ -1,15 +1,17 @@
 [gd_scene format=3 uid="uid://jh8o4ehtnfke"]
 
-[ext_resource type="ArrayMesh" path="res://recources/charakter2.obj" id="1_4flbx"]
+[ext_resource type="ArrayMesh" uid="uid://d0rn17hwblhn0" path="res://recources/meshes/charakter2.obj" id="1_4flbx"]
 [ext_resource type="Script" uid="uid://cny31g1fa4gpl" path="res://scripts/player.gd" id="1_g2els"]
+[ext_resource type="Texture2D" uid="uid://cpwn1tm3m76lg" path="res://recources/images/body_roughniss.png" id="3_dqkch"]
 [ext_resource type="Texture2D" uid="uid://pbjq3smhyium" path="res://recources/images/bodycolor.002.png" id="3_qhqgy"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0xm2m"]
 radius = 0.28515625
 height = 1.813
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ig7tw"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wfyh"]
 albedo_texture = ExtResource("3_qhqgy")
+roughness_texture = ExtResource("3_dqkch")
 
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=1244505907]
 script = ExtResource("1_g2els")
@@ -21,4 +23,4 @@ shape = SubResource("CapsuleShape3D_0xm2m")
 [node name="Charakter2" type="MeshInstance3D" parent="." unique_id=1334826696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = ExtResource("1_4flbx")
-surface_material_override/0 = SubResource("StandardMaterial3D_ig7tw")
+surface_material_override/0 = SubResource("StandardMaterial3D_0wfyh")
