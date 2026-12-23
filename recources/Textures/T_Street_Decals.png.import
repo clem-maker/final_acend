@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpf1pwnynt08g"
-path.s3tc="res://.godot/imported/T_Street_Decals.png-2bdae70bb6e5233e9cffccbda1f66281.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_Street_Decals.png-63610138d378352be290934e1fec6cf7.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://recources/textures/T_Street_Decals.png"
-dest_files=["res://.godot/imported/T_Street_Decals.png-2bdae70bb6e5233e9cffccbda1f66281.s3tc.ctex"]
+source_file="res://recources/Textures/T_Street_Decals.png"
+dest_files=["res://.godot/imported/T_Street_Decals.png-63610138d378352be290934e1fec6cf7.s3tc.ctex"]
 
 [params]
 

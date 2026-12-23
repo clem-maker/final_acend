@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu4gwkfhmlxwi"
-path.s3tc="res://.godot/imported/T_Ornaments_BaseColor.png-996196c05ff342bade19ef1e816e44d2.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_Ornaments_BaseColor.png-f63b1fed1401a5b6dd57d97b741254db.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://recources/textures/T_Ornaments_BaseColor.png"
-dest_files=["res://.godot/imported/T_Ornaments_BaseColor.png-996196c05ff342bade19ef1e816e44d2.s3tc.ctex"]
+source_file="res://recources/Textures/T_Ornaments_BaseColor.png"
+dest_files=["res://.godot/imported/T_Ornaments_BaseColor.png-f63b1fed1401a5b6dd57d97b741254db.s3tc.ctex"]
 
 [params]
 

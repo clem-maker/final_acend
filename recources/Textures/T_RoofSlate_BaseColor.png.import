@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dylno31pkk8o3"
-path.s3tc="res://.godot/imported/T_RoofSlate_BaseColor.png-56da0105c9fd7f2c5c7eacfd56287432.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_RoofSlate_BaseColor.png-3997c2a017d6b89a1e741aa6dfed275f.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://recources/textures/T_RoofSlate_BaseColor.png"
-dest_files=["res://.godot/imported/T_RoofSlate_BaseColor.png-56da0105c9fd7f2c5c7eacfd56287432.s3tc.ctex"]
+source_file="res://recources/Textures/T_RoofSlate_BaseColor.png"
+dest_files=["res://.godot/imported/T_RoofSlate_BaseColor.png-3997c2a017d6b89a1e741aa6dfed275f.s3tc.ctex"]
 
 [params]
 
