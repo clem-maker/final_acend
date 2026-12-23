@@ -20,7 +20,7 @@ sky_material = SubResource("PanoramaSkyMaterial_tefeu")
 process_mode = 1
 
 [sub_resource type="Environment" id="Environment_o5qli"]
-background_mode = 2
+background_mode = 5
 sky = SubResource("Sky_tbgi4")
 ambient_light_source = 3
 ssr_enabled = true
