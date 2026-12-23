@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://cwjtu0ijsnsjl"]
-
-[ext_resource type="ArrayMesh" uid="uid://d0rn17hwblhn0" path="res://charakter2.obj" id="1_a202f"]
-
-[node name="node_3d" type="Node3D" unique_id=113465126]
-
-[node name="Charakter2" type="MeshInstance3D" parent="." unique_id=282280044]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68759966, 1.670613, -0.4970665)
-mesh = ExtResource("1_a202f")
