@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://c1v8sfippa820" path="res://scenes/fall_zone.tscn" id="3_sugp2"]
 [ext_resource type="PackedScene" path="res://scenes/elevator_call.tscn" id="4_call"]
 
+[ext_resource type="PackedScene" path="res://scenes/flashlight_pickup.tscn" id="5_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/equipment_case.tscn" id="6_case"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_o5qli"]
 size = Vector3(10, 0.5, 10)
 
@@ -36,6 +39,13 @@ metadata/_tc_uuid = "1775181212519146509"
 
 [node name="CharacterBody3D" parent="." unique_id=1244505907 instance=ExtResource("1_o5qli")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="EquipmentCase" parent="." instance=ExtResource("6_case")]
+position = Vector3(0, 0.25, -1.65)
+
+[node name="FlashlightPickup" parent="." instance=ExtResource("5_pickup")]
+position = Vector3(0, 1.112, -1.65)
+rotation = Vector3(0.08, 2.08, 0)
 
 [node name="plattform" type="StaticBody3D" parent="." unique_id=1197693423]
 

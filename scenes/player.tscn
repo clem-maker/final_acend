@@ -8,8 +8,7 @@
 
 [ext_resource type="Script" path="res://scripts/crouch_pose.gd" id="7_pose"]
 
-[ext_resource type="Script" path="res://scripts/flashlight.gd" id="8_lamp"]
-[ext_resource type="Texture2D" path="res://recources/images/flashlight_beam.res" id="9_beam"]
+[ext_resource type="Script" path="res://scripts/equipment_holder.gd" id="8_holder"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
 albedo_texture = ExtResource("5_color")
@@ -43,33 +42,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.84, -0.195)
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=2120933234]
 near = 0.035
 [node name="InteractionRay" type="RayCast3D" parent="Head/Camera3D"]
-target_position = Vector3(0, 0, -2.35)
+target_position = Vector3(0, 0, -2.5)
 collide_with_areas = true
 
-[node name="Flashlight" type="SpotLight3D" parent="."]
-visible = false
-top_level = true
-light_color = Color(1, 0.965, 0.898, 1)
-light_energy = 0.0
-light_specular = 0.009
-light_size = 0.022
-light_projector = ExtResource("9_beam")
-light_volumetric_fog_energy = 0.75
-shadow_enabled = true
-shadow_bias = 0.018
-shadow_normal_bias = 0.48
-shadow_blur = 1.2
-spot_range = 21.0
-spot_attenuation = 1.03
-spot_angle = 33.0
-spot_angle_attenuation = 0.45
-script = ExtResource("8_lamp")
-
-[node name="Switch" type="AudioStreamPlayer" parent="Flashlight"]
-volume_db = -7.0
-bus = &"vfx"
+[node name="EquipmentHolder" type="Node3D" parent="Head/Camera3D"]
+script = ExtResource("8_holder")
 
 [node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Crosshair" type="Label" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.5)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 12
+text = "•"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Prompt" type="Label" parent="HUD"]
 visible = false
@@ -83,8 +81,8 @@ offset_top = 0.0
 offset_right = 200.0
 offset_bottom = 36.0
 theme_override_colors/font_outline_color = Color(0.02, 0.025, 0.03, 0.85)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 19
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 vertical_alignment = 1
 

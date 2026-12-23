@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="case"]
+size = Vector3(1.08, 0.83, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.18, 0.225, 0.215, 1)
+metallic = 0.28
+roughness = 0.54
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.085, 0.106, 0.12, 1)
+metallic = 0.42
+roughness = 0.54
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.42, 0.44, 0.43, 1)
+metallic = 0.65
+roughness = 0.54
+
+[sub_resource type="StandardMaterial3D" id="stripe"]
+albedo_color = Color(0.83, 0.49, 0.16, 1)
+metallic = 0.27
+roughness = 0.54
+
+[sub_resource type="BoxMesh" id="Body"]
+size = Vector3(1.04,0.71,0.64)
+material = SubResource("paint")
+
+[sub_resource type="BoxMesh" id="Frame"]
+size = Vector3(1.08,0.044,0.68)
+material = SubResource("rim")
+
+[sub_resource type="BoxMesh" id="Lid"]
+size = Vector3(1.07,0.075,0.67)
+material = SubResource("paint")
+
+[sub_resource type="BoxMesh" id="Corner"]
+size = Vector3(0.068,0.69,0.68)
+material = SubResource("rim")
+
+[sub_resource type="BoxMesh" id="Latch"]
+size = Vector3(0.083,0.16,0.028)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Clasp"]
+size = Vector3(0.054,0.074,0.035)
+material = SubResource("rim")
+
+[sub_resource type="BoxMesh" id="Handle"]
+size = Vector3(0.26,0.042,0.053)
+material = SubResource("rim")
+
+[sub_resource type="BoxMesh" id="Rail"]
+size = Vector3(0.045,0.019,0.665)
+material = SubResource("rim")
+
+[sub_resource type="BoxMesh" id="Mark"]
+size = Vector3(0.125,0.003,0.018)
+material = SubResource("stripe")
+
+[sub_resource type="BoxMesh" id="Rib"]
+size = Vector3(0.055,0.44,0.03)
+material = SubResource("paint")
+
+[node name="EquipmentCase" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.415, 0)
+shape = SubResource("case")
+
+[node name="Body0" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.38,0)
+mesh = SubResource("Body")
+
+[node name="Frame0" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.025,0)
+mesh = SubResource("Frame")
+
+[node name="Frame1" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.733,0)
+mesh = SubResource("Frame")
+
+[node name="Lid0" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.7925,0)
+mesh = SubResource("Lid")
+
+[node name="Corner0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.494,0.386,0)
+mesh = SubResource("Corner")
+
+[node name="Corner1" type="MeshInstance3D" parent="."]
+position = Vector3(0.494,0.386,0)
+mesh = SubResource("Corner")
+
+[node name="Latch0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.34,0.713,0.344)
+mesh = SubResource("Latch")
+
+[node name="Latch1" type="MeshInstance3D" parent="."]
+position = Vector3(0.34,0.713,0.344)
+mesh = SubResource("Latch")
+
+[node name="Clasp0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.34,0.697,0.355)
+mesh = SubResource("Clasp")
+
+[node name="Clasp1" type="MeshInstance3D" parent="."]
+position = Vector3(0.34,0.697,0.355)
+mesh = SubResource("Clasp")
+
+[node name="Handle0" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.576,0.351)
+mesh = SubResource("Handle")
+
+[node name="Rail0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.485,0.838,0)
+mesh = SubResource("Rail")
+
+[node name="Rail1" type="MeshInstance3D" parent="."]
+position = Vector3(0.485,0.838,0)
+mesh = SubResource("Rail")
+
+[node name="Mark0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.354,0.831,0.286)
+mesh = SubResource("Mark")
+
+[node name="Mark1" type="MeshInstance3D" parent="."]
+position = Vector3(0.354,0.831,0.286)
+mesh = SubResource("Mark")
+
+[node name="Rib0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.36,0.292,0.321)
+mesh = SubResource("Rib")
+
+[node name="Rib1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.24,0.292,0.321)
+mesh = SubResource("Rib")
+
+[node name="Rib2" type="MeshInstance3D" parent="."]
+position = Vector3(0.24,0.292,0.321)
+mesh = SubResource("Rib")
+
+[node name="Rib3" type="MeshInstance3D" parent="."]
+position = Vector3(0.36,0.292,0.321)
+mesh = SubResource("Rib")

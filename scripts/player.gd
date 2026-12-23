@@ -13,6 +13,9 @@ signal player_position_changed(position_xz: Vector2)
 @export var air_control := 0.35
 @export var crouch_drop := 0.49
 
+@export_group("Interaction")
+@export_range(0.5, 6.0, 0.1, "suffix:m") var interaction_distance := 2.5
+
 @export_group("Camera")
 @export var mouse_sensitivity := 0.002
 @export var normal_fov := 75.0
@@ -26,7 +29,7 @@ signal player_position_changed(position_xz: Vector2)
 @onready var camera_base_position := camera.position
 @onready var collider: CollisionShape3D = $CollisionShape3D
 @onready var capsule: CapsuleShape3D = collider.shape
-@onready var lamp := $Flashlight
+@onready var equipment := $Head/Camera3D/EquipmentHolder
 @onready var ray: RayCast3D = $Head/Camera3D/InteractionRay
 @onready var prompt: Label = $HUD/Prompt
 @onready var standing_height := capsule.height
@@ -97,8 +100,7 @@ func _physics_process(delta: float) -> void:
 	grounded = is_on_floor()
 	report_position()
 	update_camera(delta)
-	if captured and Input.is_action_just_pressed("flashlight"):
-		lamp.toggle()
+	equipment.update_equipment(captured)
 	update_interaction(captured)
 
 
@@ -147,14 +149,15 @@ func update_interaction(captured: bool) -> void:
 	prompt.hide()
 	if not captured:
 		return
+	ray.target_position = Vector3.FORWARD * interaction_distance
 	ray.force_raycast_update()
 	var hit := ray.get_collider() as Node
 	if not hit:
 		return
 	var action := hit.get_node_or_null("Interaction")
-	if not action or not action.has_method("interact") or not action.enabled:
+	if not action or not action.has_method("can_interact") or not action.can_interact(self):
 		return
-	prompt.text = "[E]   " + action.get_prompt()
+	prompt.text = "[E] " + action.get_prompt()
 	prompt.show()
 	if Input.is_action_just_pressed("interact"):
 		action.interact(self)
