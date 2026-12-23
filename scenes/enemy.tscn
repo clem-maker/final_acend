@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bmosaar00hk2o"]
 
-[ext_resource type="PackedScene" uid="uid://du8wb5btan07w" path="res://recources/meshes/alien2.glb" id="1_7p1mj"]
-[ext_resource type="Script" uid="uid://ca4leu52ed16u" path="res://scenes/enemy.gd" id="1_md0e3"]
+[ext_resource type="PackedScene" uid="uid://brp6466xechj5" path="res://recources/meshes/alien2.glb" id="1_7p1mj"]
+[ext_resource type="Script" uid="uid://ca4leu52ed16u" path="res://scripts/enemy.gd" id="1_md0e3"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_d4fy7"]
 
@@ -12,5 +12,4 @@ script = ExtResource("1_md0e3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_d4fy7")
 
-[node name="alien2" parent="." unique_id=1692953173 instance=ExtResource("1_7p1mj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0.25, 0)
+[node name="alien2" parent="." unique_id=1008419218 instance=ExtResource("1_7p1mj")]
