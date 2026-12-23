@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://jh8o4ehtnfke" path="res://scenes/player.tscn" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://dype55i3t4xhd" path="res://recources/meshes/elevator.glb" id="2_0wfyh"]
-[ext_resource type="Texture2D" uid="uid://cicoyurhnbk84" path="res://recources/images/golden_gate_hills_4k.exr" id="2_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://c1v8sfippa820" path="res://scenes/fall_zone.tscn" id="3_sugp2"]
 [ext_resource type="PackedScene" path="res://scenes/elevator_call.tscn" id="4_call"]
 
@@ -12,24 +11,16 @@ size = Vector3(10, 0.5, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_o5qli"]
 size = Vector3(10, 0.5, 10)
 
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_tefeu"]
-panorama = ExtResource("2_tbgi4")
+[sub_resource type="BoxShape3D" id="lift_wall"]
+size = Vector3(4, 4.25, 4)
 
-[sub_resource type="Sky" id="Sky_tbgi4"]
-sky_material = SubResource("PanoramaSkyMaterial_tefeu")
-process_mode = 1
-
-[sub_resource type="Environment" id="Environment_o5qli"]
-background_mode = 5
-sky = SubResource("Sky_tbgi4")
-ambient_light_source = 3
+[sub_resource type="Environment" id="Environment_jyhfs"]
 ssr_enabled = true
 ssao_enabled = true
 ssil_enabled = true
 sdfgi_enabled = true
-
-[sub_resource type="BoxShape3D" id="lift_wall"]
-size = Vector3(4, 4.25, 4)
+sdfgi_use_occlusion = true
+fog_enabled = true
 
 [node name="main" type="Node3D" unique_id=1069385212]
 metadata/_tc_uuid = "1775181212519146509"
@@ -44,9 +35,6 @@ mesh = SubResource("BoxMesh_o5qli")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="plattform" unique_id=147187288]
 shape = SubResource("BoxShape3D_o5qli")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1334711006]
-environment = SubResource("Environment_o5qli")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2066224726]
 transform = Transform3D(1, 0, 0, 0, 0.431832, 0.90195405, 0, -0.90195405, 0.431832, 0, 0, 0)
@@ -66,5 +54,8 @@ transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, 2.18
 
 [node name="fall_zone" parent="." unique_id=1429938621 instance=ExtResource("3_sugp2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=282652845]
+environment = SubResource("Environment_jyhfs")
 
 [connection signal="body_entered" from="fall_zone" to="CharacterBody3D" method="_on_fall_zone_body_entered"]
