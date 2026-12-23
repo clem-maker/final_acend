@@ -3,13 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dype55i3t4xhd" path="res://recources/meshes/elevator.glb" id="1_8lbij"]
 [ext_resource type="PackedScene" path="res://scenes/elevator_call.tscn" id="2_jmdsd"]
 
-[sub_resource type="BoxShape3D" id="lift_wall"]
-size = Vector3(4, 4.25, 4)
-
 [node name="Elevator" type="StaticBody3D" unique_id=873541563]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=171609512]
-shape = SubResource("lift_wall")
 
 [node name="elevator" parent="." unique_id=175212616 instance=ExtResource("1_8lbij")]
 transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, 0, 0.125, 0)
