@@ -8,6 +8,12 @@ size = Vector3(10, 0.5, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_o5qli"]
 size = Vector3(10, 0.5, 10)
 
+[sub_resource type="Environment" id="Environment_o5qli"]
+ssr_enabled = true
+ssao_enabled = true
+ssil_enabled = true
+sdfgi_enabled = true
+
 [node name="main" type="Node3D" unique_id=1069385212]
 metadata/_tc_uuid = "1775181212519146509"
 
@@ -21,3 +27,10 @@ mesh = SubResource("BoxMesh_o5qli")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="plattform" unique_id=147187288]
 shape = SubResource("BoxShape3D_o5qli")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1334711006]
+environment = SubResource("Environment_o5qli")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2066224726]
+transform = Transform3D(1, 0, 0, 0, 0.431832, 0.90195405, 0, -0.90195405, 0.431832, 0, 0, 0)
+sky_mode = 1
