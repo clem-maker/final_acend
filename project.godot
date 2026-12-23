@@ -186,6 +186,19 @@ sprint={
 )]
 }
 
+crouch={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194326)]
+}
+flashlight={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":70)]
+}
+interact={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+
 [input_devices]
 
 joypads/ignore_joypad_on_unfocused_application=true
