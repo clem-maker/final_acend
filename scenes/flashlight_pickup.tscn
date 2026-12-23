@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/equipment_item.gd" id="2"]
+[ext_resource type="ArrayMesh" path="res://recources/meshes/flashlight.res" id="3"]
+[ext_resource type="Script" path="res://scripts/flashlight.gd" id="8_lamp"]
+[ext_resource type="Texture2D" path="res://recources/images/flashlight_beam.res" id="9_beam"]
+
+
+[sub_resource type="BoxShape3D" id="pickup"]
+size = Vector3(0.13, 0.125, 0.275)
+
+[sub_resource type="StandardMaterial3D" id="rubber"]
+albedo_color = Color(0.055, 0.056, 0.06, 1)
+roughness = 0.65
+
+[sub_resource type="CylinderMesh" id="button"]
+material = SubResource("rubber")
+top_radius = 0.009
+bottom_radius = 0.011
+height = 0.006
+
+[node name="FlashlightPickup" type="Area3D"]
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("pickup")
+
+[node name="Interaction" type="Node" parent="." node_paths=PackedStringArray("equipment_item")]
+script = ExtResource("1")
+kind = 4
+title = "flashlight"
+equipment_item = NodePath("../Flashlight")
+
+[node name="Flashlight" type="Node3D" parent="."]
+position = Vector3(0, 0, -0.119)
+script = ExtResource("2")
+item_id = &"flashlight"
+use_action = &"flashlight"
+view_position = Vector3(0.213, -0.131, -0.463)
+view_rotation_degrees = Vector3(4, 5, -12)
+
+[node name="Housing" type="MeshInstance3D" parent="Flashlight"]
+mesh = ExtResource("3")
+
+[node name="Button" type="MeshInstance3D" parent="Flashlight"]
+position = Vector3(0, 0.025, 0.071)
+mesh = SubResource("button")
+
+[node name="Beam" type="SpotLight3D" parent="Flashlight"]
+visible = false
+top_level = true
+light_color = Color(1, 0.965, 0.898, 1)
+light_energy = 0.0
+light_specular = 0.009
+light_size = 0.022
+light_projector = ExtResource("9_beam")
+light_volumetric_fog_energy = 0.75
+shadow_enabled = true
+shadow_bias = 0.018
+shadow_normal_bias = 0.48
+shadow_blur = 1.2
+spot_range = 21.0
+spot_attenuation = 1.03
+spot_angle = 33.0
+spot_angle_attenuation = 0.45
+script = ExtResource("8_lamp")
+
+[node name="Switch" type="AudioStreamPlayer" parent="Flashlight/Beam"]
+volume_db = -7.0
+bus = &"vfx"
+
+
+[connection signal="equipped" from="Flashlight" to="Flashlight/Beam" method="on_equipped"]
+[connection signal="used" from="Flashlight" to="Flashlight/Beam" method="toggle"]

@@ -8,8 +8,9 @@ extends SpotLight3D
 const CLICK_ON := preload("res://recources/sounds/flashlight_on.wav")
 const CLICK_OFF := preload("res://recources/sounds/flashlight_off.wav")
 
-@onready var player: CharacterBody3D = get_parent()
-@onready var camera: Camera3D = $"../Head/Camera3D"
+var player: CharacterBody3D
+var camera: Camera3D
+@onready var lens: Node3D = get_parent()
 @onready var sound: AudioStreamPlayer = $Switch
 
 
@@ -27,7 +28,14 @@ func _ready() -> void:
 	set_process(false)
 
 
+func on_equipped(actor: CharacterBody3D) -> void:
+	player = actor
+	camera = actor.camera
+
+
 func toggle() -> void:
+	if not is_instance_valid(player) or player.equipment.current != lens:
+		return
 	powered = not powered
 	sound.stream = CLICK_ON if powered else CLICK_OFF
 	sound.play()
@@ -63,15 +71,15 @@ func _process(delta: float) -> void:
 	stride = fmod(stride + speed * delta * 2.25, TAU)
 	swing = lerpf(swing, minf(speed / maxf(player.walk_speed, 0.01), 1.6), 1.0 - exp(-9.0 * delta))
 	var motion := swing * motion_intensity
-	var offset := Vector3(0.148 + 0.012 * sin(stride) * motion, -0.144 + 0.009 * cos(2 * stride) * motion, 0)
-	global_position = camera.global_position + camera.global_basis * offset
+	global_position = lens.to_global(Vector3.FORWARD * 0.008)
 
 	var facing := camera.global_basis.get_rotation_quaternion()
 	aim = aim.slerp(facing, 1.0 - exp(-16.0 * delta)).normalized()
 	# Bound lag on fast turns. Converge on the crosshair about four metres ahead.
 	var lag := minf(1.0, 0.13 * motion_intensity / maxf(0.0001, aim.angle_to(facing)))
-	var pitch := 0.036 + 0.008 * cos(2 * stride + 0.45) * motion
-	var yaw := 0.037 + 0.011 * sin(stride - 0.35) * motion
+	var origin := camera.to_local(global_position)
+	var pitch := atan2(-origin.y, 4.0 + origin.z) + 0.008 * cos(2 * stride + 0.45) * motion
+	var yaw := atan2(origin.x, 4.0 + origin.z) + 0.011 * sin(stride - 0.35) * motion
 	aim = facing.slerp(aim, lag).normalized()
 	global_basis = Basis(aim) * Basis.from_euler(Vector3(pitch, yaw, 0))
 
