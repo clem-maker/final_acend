@@ -1,7 +1,9 @@
 extends SkeletonModifier3D
 
+const Player = preload("res://scripts/player.gd")
+
 # Applied after playback, without editing the shared animation library.
-@onready var player: CharacterBody3D = get_node("../../..")
+@onready var player: Player = get_node("../../..")
 @onready var skeleton := get_skeleton()
 @onready var hip := skeleton.find_bone("CC_Base_Hip")
 @onready var waist := skeleton.find_bone("CC_Base_Waist")
@@ -34,10 +36,10 @@ func _process_modification() -> void:
 		var pose := skeleton.get_bone_global_pose(arm)
 		pose.basis = Basis(Vector3.RIGHT, -0.34 * idle) * pose.basis
 		skeleton.set_bone_global_pose(arm, pose)
-		bend_leg("CC_Base_" + side + "_", drop, idle)
+		bend_leg("CC_Base_" + side + "_", drop, idle, weight)
 
 
-func bend_leg(prefix: String, drop: Vector3, idle: float) -> void:
+func bend_leg(prefix: String, drop: Vector3, idle: float, weight: float) -> void:
 	# Two-link IK. Preserve each animated ankle target and shoe orientation.
 	var thigh := skeleton.find_bone(prefix + "Thigh")
 	var calf := skeleton.find_bone(prefix + "Calf")
@@ -55,7 +57,7 @@ func bend_leg(prefix: String, drop: Vector3, idle: float) -> void:
 	var length := clampf(reach.length(), absf(a - b) + 0.001, a + b - 0.001)
 	var along := (a*a - b*b + length*length) / (2.0 * length)
 	var pole := (lower.origin - upper.origin).slide((ankle.origin - upper.origin).normalized()).slide(axis)
-	pole += Vector3(0.45 if prefix == "CC_Base_L_" else -0.45, 0, 1).slide(axis) * (player.crouch_amount * 0.55 + idle * 0.35)
+	pole += Vector3(0.45 if prefix == "CC_Base_L_" else -0.45, 0, 1).slide(axis) * (weight * 0.55 + idle * 0.35)
 	var knee := upper.origin + axis * along + pole.normalized() * sqrt(maxf(0, a*a - along*along))
 	var turn := Quaternion((lower.origin - upper.origin).normalized(), (knee - upper.origin).normalized())
 	upper.basis = Basis(turn) * upper.basis
