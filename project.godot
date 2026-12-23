@@ -14,9 +14,14 @@ config/name="Final_acend"
 run/main_scene="uid://bh1yva2uyrw86"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
+[audio]
+
+buses/default_bus_layout="uid://dacsah8htow5l"
+
 [autoload]
 
 Global="*uid://bv6abroiyv75n"
+Soundmanager="*uid://dio3djuv3abu1"
 
 [display]
 
