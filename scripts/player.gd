@@ -1,5 +1,8 @@
 extends CharacterBody3D
 
+## World-space ground position, with Z mapped to the second component.
+signal player_position_changed(position_xz: Vector2)
+
 @export_group("Movement")
 @export var walk_speed := 4.5
 @export var sprint_speed := 7.0
@@ -20,6 +23,7 @@ extends CharacterBody3D
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var camera_base_position := camera.position
 @onready var collider: CollisionShape3D = $CollisionShape3D
 @onready var capsule: CapsuleShape3D = collider.shape
 @onready var lamp := $Flashlight
@@ -29,6 +33,7 @@ extends CharacterBody3D
 @onready var standing_center := collider.position.y
 @onready var eye_height := head.position.y
 
+var last_position_xz := Vector2.INF
 var inventory: Dictionary[StringName, int] = {}
 var bob_time := 0.0
 var is_sprinting := false
@@ -90,10 +95,18 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal.y
 	move_and_slide()
 	grounded = is_on_floor()
+	report_position()
 	update_camera(delta)
 	if captured and Input.is_action_just_pressed("flashlight"):
 		lamp.toggle()
 	update_interaction(captured)
+
+
+func report_position() -> void:
+	var position_xz := Vector2(global_position.x, global_position.z)
+	if position_xz != last_position_xz:
+		last_position_xz = position_xz
+		player_position_changed.emit(position_xz)
 
 
 func update_stance(delta: float, crouching: bool) -> void:
@@ -126,7 +139,7 @@ func update_camera(delta: float) -> void:
 		bob_time += delta * speed * bob_frequency
 		offset = Vector3(cos(bob_time * 0.5) * 0.65, sin(bob_time), 0)
 		offset *= bob_amplitude * minf(speed / walk_speed, 1.0)
-	camera.position = camera.position.lerp(offset, 1.0 - exp(-13.0 * delta))
+	camera.position = camera.position.lerp(camera_base_position + offset, 1.0 - exp(-13.0 * delta))
 	camera.fov = lerpf(camera.fov, sprint_fov if is_sprinting else normal_fov, 1.0 - exp(-fov_speed * delta))
 
 
@@ -151,6 +164,7 @@ func update_interaction(captured: bool) -> void:
 func _on_fall_zone_body_entered(body: Node3D) -> void:
 	if body == self and is_multiplayer_authority():
 		position = Vector3(0, 1.25, 0)
+		report_position()
 
 
 func collect(item: StringName) -> void:
