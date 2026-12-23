@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bh1yva2uyrw86"]
+
+[ext_resource type="PackedScene" uid="uid://jh8o4ehtnfke" path="res://player.tscn" id="1_ig7tw"]
+
+[node name="main" type="Node3D" unique_id=1069385212]
+metadata/_tc_uuid = "1775181212519146509"
+
+[node name="CharacterBody3D" parent="." unique_id=1244505907 instance=ExtResource("1_ig7tw")]
