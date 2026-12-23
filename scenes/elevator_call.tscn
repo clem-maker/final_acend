@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/elevator_call.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.25, 0.28, 0.3, 1)
+metallic = 0.65
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.038, 0.049, 0.059, 1)
+roughness = 0.66
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+resource_local_to_scene = true
+emission_enabled = true
+emission = Color(0.47, 0.74, 0.71, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="BoxMesh" id="plate"]
+material = SubResource("steel")
+size = Vector3(0.31, 0.68, 0.06)
+
+[sub_resource type="BoxMesh" id="face"]
+material = SubResource("black")
+size = Vector3(0.284, 0.649, 0.015)
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.33, 0.7, 0.12)
+
+[sub_resource type="CylinderMesh" id="button"]
+material = SubResource("steel")
+top_radius = 0.081
+bottom_radius = 0.081
+height = 0.032
+
+[sub_resource type="TorusMesh" id="rim"]
+inner_radius = 0.083
+outer_radius = 0.093
+
+[node name="ElevatorCall" type="StaticBody3D"]
+script = ExtResource("2")
+
+[node name="Interaction" type="Node" parent="."]
+script = ExtResource("1")
+kind = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+mesh = SubResource("plate")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.034)
+mesh = SubResource("face")
+
+[node name="Button" type="MeshInstance3D" parent="."]
+rotation = Vector3(1.570796, 0, 0)
+position = Vector3(0, -0.084, 0.05)
+mesh = SubResource("button")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+rotation = Vector3(1.570796, 0, 0)
+position = Vector3(0, -0.084, 0.049)
+mesh = SubResource("rim")
+material_override = SubResource("glow")
+
+[node name="Floor" type="Label3D" parent="."]
+position = Vector3(0, 0.167, 0.044)
+text = "01"
+pixel_size = 0.0016
+font_size = 88
+outline_size = 0
+modulate = Color(0.75, 0.88, 0.85, 1)
+
+[node name="Indicator" type="Label3D" parent="."]
+position = Vector3(0, -0.246, 0.044)
+text = "CALL"
+pixel_size = 0.001
+font_size = 43
+outline_size = 0
+
+[node name="Pilot" type="OmniLight3D" parent="."]
+position = Vector3(0, -0.08, 0.13)
+visible = false
+light_color = Color(1, 0.56, 0.22, 1)
+light_energy = 0.3
+omni_range = 0.58
+
+[connection signal="activated" from="Interaction" to="." method="_on_called"]

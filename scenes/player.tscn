@@ -6,11 +6,14 @@
 [ext_resource type="Texture2D" uid="uid://pbjq3smhyium" path="res://recources/images/bodycolor.002.png" id="5_color"]
 [ext_resource type="Texture2D" uid="uid://cpwn1tm3m76lg" path="res://recources/images/body_roughniss.png" id="6_rough"]
 
+[ext_resource type="Script" path="res://scripts/crouch_pose.gd" id="7_pose"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
 albedo_texture = ExtResource("5_color")
 roughness_texture = ExtResource("6_rough")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0xm2m"]
+resource_local_to_scene = true
 radius = 0.28515625
 height = 1.813
 
@@ -25,15 +28,54 @@ shape = SubResource("CapsuleShape3D_0xm2m")
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.18676, 0)
 
 [node name="body" parent="rigged_charakter/Skeleton3D" index="0"]
-layers = 524288
+layers = 1
 surface_material_override/0 = SubResource("StandardMaterial3D_body")
 
+[node name="CrouchPose" type="SkeletonModifier3D" parent="rigged_charakter/Skeleton3D"]
+script = ExtResource("7_pose")
+
 [node name="Head" type="Node3D" parent="." unique_id=650277317]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.84, -0.195)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=2120933234]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.233, -0.18)
-cull_mask = 524287
+near = 0.035
+[node name="InteractionRay" type="RayCast3D" parent="Head/Camera3D"]
+target_position = Vector3(0, 0, -2.35)
+collide_with_areas = true
+
+[node name="Flashlight" type="SpotLight3D" parent="."]
+visible = false
+top_level = true
+light_color = Color(1, 0.947, 0.84, 1)
+light_energy = 4.0
+light_specular = 0.012
+light_size = 0.035
+shadow_enabled = true
+shadow_bias = 0.035
+shadow_normal_bias = 0.6
+spot_range = 17.0
+spot_attenuation = 1.25
+spot_angle = 31.0
+spot_angle_attenuation = 1.35
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Prompt" type="Label" parent="HUD"]
+visible = false
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.74
+anchor_right = 0.5
+anchor_bottom = 0.74
+offset_left = -200.0
+offset_top = 0.0
+offset_right = 200.0
+offset_bottom = 36.0
+theme_override_colors/font_outline_color = Color(0.02, 0.025, 0.03, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="AnimationController" type="Node" parent="." unique_id=1194019476 node_paths=PackedStringArray("animation_player")]
 script = ExtResource("4_dqkch")

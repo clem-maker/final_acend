@@ -8,6 +8,7 @@ extends Node
 @onready var player: CharacterBody3D = get_parent()
 var current: StringName
 var was_airborne := false
+var idle_weight := 1.0
 
 
 func _ready() -> void:
@@ -16,11 +17,13 @@ func _ready() -> void:
 	animation_player.advance(0.0)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	idle_weight = move_toward(idle_weight, 1.0 if current == &"idle" else 0.0, delta / maxf(blend_time, 0.01))
 	# The parent has just called move_and_slide(). Read the resulting local motion.
 	var motion := player.global_basis.inverse() * player.velocity
 	var speed := Vector2(motion.x, motion.z).length()
-	if not player.is_on_floor():
+	animation_player.speed_scale = lerpf(1.0, 0.72, player.crouch_amount) if speed > movement_threshold and player.grounded else 1.0
+	if not player.grounded:
 		play_clip(&"jump", jump_blend)
 		was_airborne = true
 		return
