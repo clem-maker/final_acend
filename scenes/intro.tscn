@@ -55,7 +55,7 @@ transform = Transform3D(1, 0, 0, 0, 0.431832, 0.90195405, 0, -0.90195405, 0.4318
 sky_mode = 1
 
 [node name="Elevator" parent="." unique_id=873541563 instance=ExtResource("4_2y5yt")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.06041646, 2.375, -49.202)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.06, 1.9, -49.202)
 
 [node name="fall_zone" parent="." unique_id=1429938621 instance=ExtResource("5_2os1m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, 0)
