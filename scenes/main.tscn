@@ -2,7 +2,22 @@
 
 [ext_resource type="PackedScene" uid="uid://jh8o4ehtnfke" path="res://scenes/player.tscn" id="1_o5qli"]
 
+[sub_resource type="BoxMesh" id="BoxMesh_o5qli"]
+size = Vector3(10, 0.5, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0wfyh"]
+size = Vector3(10, 0.5, 10)
+
 [node name="main" type="Node3D" unique_id=1069385212]
 metadata/_tc_uuid = "1775181212519146509"
 
 [node name="CharacterBody3D" parent="." unique_id=1244505907 instance=ExtResource("1_o5qli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23824692, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1681829405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("BoxMesh_o5qli")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2079179753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+shape = SubResource("BoxShape3D_0wfyh")
