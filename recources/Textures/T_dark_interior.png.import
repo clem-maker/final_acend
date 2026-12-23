@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d21o2te6gsmkl"
-path.s3tc="res://.godot/imported/T_dark_interior.png-033d7af222a74ec5f0ab258654464939.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_dark_interior.png-47ccdd6c31ff9b14bdf982fc2348064a.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://recources/textures/T_dark_interior.png"
-dest_files=["res://.godot/imported/T_dark_interior.png-033d7af222a74ec5f0ab258654464939.s3tc.ctex"]
+source_file="res://recources/Textures/T_dark_interior.png"
+dest_files=["res://.godot/imported/T_dark_interior.png-47ccdd6c31ff9b14bdf982fc2348064a.s3tc.ctex"]
 
 [params]
 

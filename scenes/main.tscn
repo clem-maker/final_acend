@@ -22,13 +22,18 @@ sky_material = SubResource("ProceduralSkyMaterial_tbgi4")
 background_mode = 5
 sky = SubResource("Sky_tefeu")
 reflected_light_source = 2
+tonemap_mode = 3
 ssr_enabled = true
 ssao_enabled = true
 ssil_enabled = true
 sdfgi_enabled = true
 sdfgi_use_occlusion = true
+sdfgi_cascades = 8
 glow_enabled = true
+glow_normalized = true
 fog_enabled = true
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.01
 
 [node name="level_1" type="Node3D" unique_id=1069385212]
 metadata/_tc_uuid = "1775181212519146509"

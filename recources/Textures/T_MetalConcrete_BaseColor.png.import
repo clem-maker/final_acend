@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b346114wayfo7"
-path.s3tc="res://.godot/imported/T_MetalConcrete_BaseColor.png-84c5aaa4b679834bb5fdb468a75d78c0.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_MetalConcrete_BaseColor.png-67a5079f56d49986a54b549c89fa46b6.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://recources/textures/T_MetalConcrete_BaseColor.png"
-dest_files=["res://.godot/imported/T_MetalConcrete_BaseColor.png-84c5aaa4b679834bb5fdb468a75d78c0.s3tc.ctex"]
+source_file="res://recources/Textures/T_MetalConcrete_BaseColor.png"
+dest_files=["res://.godot/imported/T_MetalConcrete_BaseColor.png-67a5079f56d49986a54b549c89fa46b6.s3tc.ctex"]
 
 [params]
 

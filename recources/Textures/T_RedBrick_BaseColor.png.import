@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://f2ymhdn8cnwd"
-path.s3tc="res://.godot/imported/T_RedBrick_BaseColor.png-63aab1bb733cf6749a38930cf849f684.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_RedBrick_BaseColor.png-66fda233e69d3febcb2238f69da14a12.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://recources/textures/T_RedBrick_BaseColor.png"
-dest_files=["res://.godot/imported/T_RedBrick_BaseColor.png-63aab1bb733cf6749a38930cf849f684.s3tc.ctex"]
+source_file="res://recources/Textures/T_RedBrick_BaseColor.png"
+dest_files=["res://.godot/imported/T_RedBrick_BaseColor.png-66fda233e69d3febcb2238f69da14a12.s3tc.ctex"]
 
 [params]
 

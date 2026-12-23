@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0pkn48x35him"
-path.s3tc="res://.godot/imported/T_Dirt_BaseColor.png-2f62e2742923f60ad7a8fd8b41f0f0c5.s3tc.ctex"
+path.s3tc="res://.godot/imported/T_Dirt_BaseColor.png-e2ce1a1579121e98ece4f6c2b430e6ae.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://recources/textures/T_Dirt_BaseColor.png"
-dest_files=["res://.godot/imported/T_Dirt_BaseColor.png-2f62e2742923f60ad7a8fd8b41f0f0c5.s3tc.ctex"]
+source_file="res://recources/Textures/T_Dirt_BaseColor.png"
+dest_files=["res://.godot/imported/T_Dirt_BaseColor.png-e2ce1a1579121e98ece4f6c2b430e6ae.s3tc.ctex"]
 
 [params]
 
