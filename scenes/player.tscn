@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://jh8o4ehtnfke"]
 
-[ext_resource type="ArrayMesh" uid="uid://d0rn17hwblhn0" path="res://charakter2.obj" id="1_4flbx"]
+[ext_resource type="ArrayMesh" uid="uid://d0rn17hwblhn0" path="res://recources/charakter2.obj" id="1_4flbx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0xm2m"]
 radius = 0.28515625
