@@ -21,6 +21,18 @@ metadata/_tc_uuid = "1775181212519146509"
 
 [node name="CharacterBody3D" parent="." unique_id=1244505907 instance=ExtResource("1_o5qli")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+walk_speed = null
+sprint_speed = null
+acceleration = null
+deceleration = null
+jump_velocity = null
+air_control = null
+mouse_sensitivity = null
+normal_fov = null
+sprint_fov = null
+fov_speed = null
+bob_frequency = null
+bob_amplitude = null
 
 [node name="plattform" type="StaticBody3D" parent="." unique_id=1197693423]
 
