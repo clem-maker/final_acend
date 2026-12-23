@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/flashlight_pickup.tscn" id="5_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/equipment_case.tscn" id="6_case"]
 [ext_resource type="PackedScene" uid="uid://bnbk01gwanogf" path="res://recources/meshes/flashlight.glb" id="7_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://dg2pfu0qojssq" path="res://scenes/intro/intro_city.tscn" id="7_tipki"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_o5qli"]
 size = Vector3(30, 0.5, 30)
@@ -65,5 +66,7 @@ environment = SubResource("Environment_jyhfs")
 
 [node name="flashlight" parent="." unique_id=1583090316 instance=ExtResource("7_o6xl0")]
 transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, -0.259, 1.15, -1.585)
+
+[node name="IntroCity" parent="." unique_id=1327396088 instance=ExtResource("7_tipki")]
 
 [connection signal="body_entered" from="fall_zone" to="Player" method="_on_fall_zone_body_entered"]
