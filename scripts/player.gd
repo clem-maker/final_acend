@@ -183,3 +183,7 @@ func update_camera(delta: float) -> void:
 		target_fov,
 		1.0 - exp(-fov_speed * delta)
 	)
+
+
+func _on_fall_zone_body_entered(body: Node3D) -> void:
+	position = Vector3(0,1.25,0)
