@@ -28,6 +28,10 @@ Soundmanager="*uid://dio3djuv3abu1"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[global_group]
+
+player=""
+
 [gui]
 
 common/auto_focus_strategy=1
