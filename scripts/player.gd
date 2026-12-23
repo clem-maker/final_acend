@@ -1,6 +1,6 @@
 
 extends CharacterBody3D
-signal position(Vector2)
+#signal position(Vector2)
 # MOVEMENT
 @export_group("Movement")
 @export var walk_speed: float = 4.5
