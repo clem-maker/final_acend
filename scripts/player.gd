@@ -37,29 +37,23 @@ func _ready() -> void:
 	camera_base_position = camera.position
 
 
-func _unhandled_input(event: InputEvent) -> void:
 
-	# Release mouse only with ESC
+func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
-		if event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if event.pressed and event.keycode == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			return
 
-	# Capture mouse again with left click
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-	# Mouse look
 	if event is InputEventMouseMotion:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-
-			rotate_y(-event.relative.x * mouse_sensitivity)
-
-			head.rotate_x(-event.relative.y * mouse_sensitivity)
+			rotate_y(-event.screen_relative.x * mouse_sensitivity)
 
 			head.rotation.x = clampf(
-				head.rotation.x,
+				head.rotation.x - event.screen_relative.y * mouse_sensitivity,
 				deg_to_rad(-89.0),
 				deg_to_rad(89.0)
 			)
