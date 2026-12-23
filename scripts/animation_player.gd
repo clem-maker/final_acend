@@ -1,157 +1,57 @@
-
 extends Node
 
-@export_group("Animation Player")
 @export var animation_player: AnimationPlayer
+@export var blend_time := 0.18
+@export var jump_blend := 0.10
+@export var movement_threshold := 0.15
 
-@export_group("Animation Libraries")
-@export var idle: AnimationLibrary
-@export var walk: AnimationLibrary
-@export var run: AnimationLibrary
-@export var walk_back: AnimationLibrary
-@export var strafe_left: AnimationLibrary
-@export var strafe_right: AnimationLibrary
-@export var start_walk: AnimationLibrary
-@export var jump: AnimationLibrary
-
-@export_group("Animation Settings")
-@export var blend_time: float = 0.20
-@export var jump_blend: float = 0.10
-@export var movement_threshold: float = 0.15
-@export var sprint_threshold: float = 5.5
-
-@onready var player := get_parent() as CharacterBody3D
-
-var current_animation: String = ""
+@onready var player: CharacterBody3D = get_parent()
+var current: StringName
+var was_airborne := false
 
 
 func _ready() -> void:
-
-	if animation_player == null or player == null:
-		push_error("AnimationController is not configured.")
-		set_process(false)
-		return
-
-	var library := AnimationLibrary.new()
-
-	add_clip(library, idle, "idle", true)
-	add_clip(library, walk, "walk", true)
-	add_clip(library, run, "run", true)
-	add_clip(library, walk_back, "walk_back", true)
-	add_clip(library, strafe_left, "strafe_left", true)
-	add_clip(library, strafe_right, "strafe_right", true)
-	add_clip(library, start_walk, "start_walk", false)
-	add_clip(library, jump, "jump", false)
-
-	animation_player.add_animation_library("ascend", library)
-
-	play_animation("idle", 0.0)
+	animation_player.add_animation_library(&"ascend", preload("res://recources/animations/player.res"))
+	play_clip(&"idle", 0.0)
+	animation_player.advance(0.0)
 
 
-func add_clip(
-	target: AnimationLibrary,
-	source: AnimationLibrary,
-	clip_name: String,
-	looping: bool
-) -> void:
-
-	if source == null:
-		push_warning("Missing animation: " + clip_name)
-		return
-
-	for animation_name in source.get_animation_list():
-
-		if str(animation_name).to_upper() == "RESET":
-			continue
-
-		var animation := source.get_animation(
-			animation_name
-		).duplicate(true) as Animation
-
-		if looping:
-			animation.loop_mode = Animation.LOOP_LINEAR
-		else:
-			animation.loop_mode = Animation.LOOP_NONE
-
-		target.add_animation(clip_name, animation)
-		return
-
-
-func _process(_delta: float) -> void:
-
-	var local_velocity := (
-		player.global_transform.basis.inverse()
-		* player.velocity
-	)
-
-	var horizontal_speed := Vector2(
-		local_velocity.x,
-		local_velocity.z
-	).length()
-
-	# Jump and airborne
+func _physics_process(_delta: float) -> void:
+	# The parent has just called move_and_slide(). Read the resulting local motion.
+	var motion := player.global_basis.inverse() * player.velocity
+	var speed := Vector2(motion.x, motion.z).length()
 	if not player.is_on_floor():
-		play_animation("jump", jump_blend)
+		play_clip(&"jump", jump_blend)
+		was_airborne = true
+		return
+	if was_airborne:
+		# Sprint is evaluated before move_and_slide, so it settles one tick after landing.
+		was_airborne = false
 		return
 
-	# Idle
-	if horizontal_speed < movement_threshold:
-		play_animation("idle", blend_time)
+	if speed < movement_threshold:
+		play_clip(&"idle", blend_time)
+	elif player.is_sprinting and motion.z < 0.0:
+		play_clip(&"run", blend_time)
+	elif absf(motion.x) > absf(motion.z) + 0.01:
+		play_clip(&"strafe_right" if motion.x > 0 else &"strafe_left", blend_time)
+	elif motion.z > 0.0:
+		play_clip(&"walk_back", blend_time)
+	elif current == &"idle":
+		play_clip(&"start_walk", blend_time)
+	elif current != &"start_walk" or not animation_player.is_playing() or (
+		animation_player.current_animation_position >= animation_player.current_animation_length - blend_time
+	):
+		play_clip(&"walk", blend_time)
+
+
+func play_clip(clip: StringName, fade: float) -> void:
+	if current == clip:
 		return
-
-	# Running forward
-	if horizontal_speed > sprint_threshold:
-		if local_velocity.z < -absf(local_velocity.x):
-			play_animation("run", blend_time)
-			return
-
-	# Sideways movement
-	if absf(local_velocity.x) > absf(local_velocity.z):
-
-		if local_velocity.x > 0.0:
-			play_animation("strafe_right", blend_time)
-		else:
-			play_animation("strafe_left", blend_time)
-
-		return
-
-	# Walking backwards
-	if local_velocity.z > 0.0:
-		play_animation("walk_back", blend_time)
-		return
-
-	# Start walking from idle
-	if current_animation == "idle":
-		if animation_player.has_animation("ascend/start_walk"):
-			play_animation("start_walk", blend_time)
-			return
-
-	# Let the start animation finish
-	if current_animation == "start_walk":
-		if animation_player.is_playing():
-			return
-
-	# Normal forward movement
-	play_animation("walk", blend_time)
-
-
-func play_animation(
-	animation_name: String,
-	transition: float
-) -> void:
-
-	if current_animation == animation_name:
-		return
-
-	var full_name := "ascend/" + animation_name
-
-	if not animation_player.has_animation(full_name):
-		return
-
-	current_animation = animation_name
-
-	animation_player.play(
-		full_name,
-		transition,
-		1.0
-	)
+	current = clip
+	var name_in_library := "ascend/" + clip
+	var rate := 1.0
+	if clip == &"jump":
+		var flight_time: float = 2.0 * player.jump_velocity / absf(player.get_gravity().y)
+		rate = animation_player.get_animation(name_in_library).length / flight_time
+	animation_player.play(name_in_library, fade, rate)
