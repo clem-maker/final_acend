@@ -14,12 +14,21 @@ size = Vector3(10, 0.5, 10)
 [sub_resource type="BoxShape3D" id="lift_wall"]
 size = Vector3(4, 4.25, 4)
 
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tbgi4"]
+
+[sub_resource type="Sky" id="Sky_tefeu"]
+sky_material = SubResource("ProceduralSkyMaterial_tbgi4")
+
 [sub_resource type="Environment" id="Environment_jyhfs"]
+background_mode = 5
+sky = SubResource("Sky_tefeu")
+reflected_light_source = 2
 ssr_enabled = true
 ssao_enabled = true
 ssil_enabled = true
 sdfgi_enabled = true
 sdfgi_use_occlusion = true
+glow_enabled = true
 fog_enabled = true
 
 [node name="main" type="Node3D" unique_id=1069385212]
