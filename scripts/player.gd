@@ -22,10 +22,9 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var collider: CollisionShape3D = $CollisionShape3D
 @onready var capsule: CapsuleShape3D = collider.shape
-@onready var lamp: SpotLight3D = $Flashlight
+@onready var lamp := $Flashlight
 @onready var ray: RayCast3D = $Head/Camera3D/InteractionRay
 @onready var prompt: Label = $HUD/Prompt
-@onready var lamp_energy := lamp.light_energy
 @onready var standing_height := capsule.height
 @onready var standing_center := collider.position.y
 @onready var eye_height := head.position.y
@@ -43,7 +42,6 @@ func _ready() -> void:
 	var local := is_multiplayer_authority()
 	set_process_input(local)
 	set_physics_process(local)
-	set_process(local)
 	camera.current = local
 	$HUD.visible = local
 	ray.enabled = local
@@ -59,7 +57,6 @@ func _ready() -> void:
 	clearance.exclude = [get_rid()]
 	clearance.collision_mask = collision_mask
 	clearance.margin = 0.0
-	lamp.global_basis = camera.global_basis
 
 
 func _input(event: InputEvent) -> void:
@@ -95,7 +92,7 @@ func _physics_process(delta: float) -> void:
 	grounded = is_on_floor()
 	update_camera(delta)
 	if captured and Input.is_action_just_pressed("flashlight"):
-		lamp.visible = not lamp.visible
+		lamp.toggle()
 	update_interaction(captured)
 
 
@@ -131,18 +128,6 @@ func update_camera(delta: float) -> void:
 		offset *= bob_amplitude * minf(speed / walk_speed, 1.0)
 	camera.position = camera.position.lerp(offset, 1.0 - exp(-13.0 * delta))
 	camera.fov = lerpf(camera.fov, sprint_fov if is_sprinting else normal_fov, 1.0 - exp(-fov_speed * delta))
-
-
-func _process(delta: float) -> void:
-	# Reduce glare on close walls, the floor and the body during crouching.
-	var power := lamp_energy
-	if ray.is_colliding():
-		var distance := ray.global_position.distance_to(ray.get_collision_point())
-		power *= lerpf(0.225, 1.0, smoothstep(1.05, 2.35, distance))
-	lamp.light_energy = lerpf(lamp.light_energy, power, 1.0 - exp(-14.0 * delta))
-	# Smoothing in world space keeps both yaw and pitch inertia independent of bob.
-	lamp.global_position = camera.global_position + camera.global_basis * Vector3(0.055, -0.035, 0)
-	lamp.global_basis = lamp.global_basis.slerp(camera.global_basis, 1.0 - exp(-18.0 * delta)).orthonormalized()
 
 
 func update_interaction(captured: bool) -> void:

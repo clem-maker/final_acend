@@ -8,6 +8,9 @@
 
 [ext_resource type="Script" path="res://scripts/crouch_pose.gd" id="7_pose"]
 
+[ext_resource type="Script" path="res://scripts/flashlight.gd" id="8_lamp"]
+[ext_resource type="Texture2D" path="res://recources/images/flashlight_beam.res" id="9_beam"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
 albedo_texture = ExtResource("5_color")
 roughness_texture = ExtResource("6_rough")
@@ -46,17 +49,25 @@ collide_with_areas = true
 [node name="Flashlight" type="SpotLight3D" parent="."]
 visible = false
 top_level = true
-light_color = Color(1, 0.947, 0.84, 1)
-light_energy = 4.0
-light_specular = 0.012
-light_size = 0.035
+light_color = Color(1, 0.965, 0.898, 1)
+light_energy = 0.0
+light_specular = 0.009
+light_size = 0.022
+light_projector = ExtResource("9_beam")
+light_volumetric_fog_energy = 0.75
 shadow_enabled = true
-shadow_bias = 0.035
-shadow_normal_bias = 0.6
-spot_range = 17.0
-spot_attenuation = 1.25
-spot_angle = 31.0
-spot_angle_attenuation = 1.35
+shadow_bias = 0.018
+shadow_normal_bias = 0.48
+shadow_blur = 1.2
+spot_range = 21.0
+spot_attenuation = 1.03
+spot_angle = 33.0
+spot_angle_attenuation = 0.45
+script = ExtResource("8_lamp")
+
+[node name="Switch" type="AudioStreamPlayer" parent="Flashlight"]
+volume_db = -7.0
+bus = &"vfx"
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
