@@ -10,13 +10,7 @@ func _ready() -> void:
 	$Player.global_transform = $PlayerSpawn.global_transform
 	$MainTowerSlot/EntranceTrigger.body_entered.connect(_on_entry)
 	# The menu autoload starts on F6 too. Leave effects and other music alone.
-	#var music := get_node_or_null("/root/Soundmanager/AudioStreamPlayer") as AudioStreamPlayer
-	#if not music:
-	#	music = get_node_or_null("/root/Soundmanager/musik") as AudioStreamPlayer
-	#if music and music.playing and music.stream.resource_path.ends_with("Title Screen.wav"):
-	#	title_music = music
-	#	resume_at = music.get_playback_position()
-	#	music.stop()
+
 
 
 func _exit_tree() -> void:
