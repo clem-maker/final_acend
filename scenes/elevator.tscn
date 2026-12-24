@@ -9,6 +9,7 @@ size = Vector3(1.39, 2.8, 0.075)
 
 [node name="Elevator" type="Node3D" unique_id=2092597368]
 script = ExtResource("1")
+destination = "uid://b5r5ubw1fin4d"
 
 [node name="Left" type="AnimatableBody3D" parent="." unique_id=2015825653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.695, 1.4, -0.4)
