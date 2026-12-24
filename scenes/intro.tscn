@@ -4,40 +4,4 @@
 
 [node name="intro_scene" type="Node3D" unique_id=1069385212]
 
-<<<<<<< HEAD
 [node name="IntroCity" parent="." unique_id=1327396088 instance=ExtResource("city")]
-=======
-[node name="Player" parent="." unique_id=1244505907 instance=ExtResource("1_pa8r4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-
-[node name="EquipmentCase" parent="." unique_id=1917803224 instance=ExtResource("2_15mv3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -1.65)
-
-[node name="FlashlightPickup" parent="." unique_id=1178633699 instance=ExtResource("3_e3sih")]
-transform = Transform3D(-0.48748204, 0.069776155, 0.87034047, 0, 0.99680173, -0.07991469, -0.873133, -0.038956977, -0.48592293, 0, 1.112, -1.65)
-
-[node name="plattform" type="StaticBody3D" parent="." unique_id=1197693423]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="plattform" unique_id=147187288]
-shape = SubResource("BoxShape3D_o5qli")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2066224726]
-transform = Transform3D(1, 0, 0, 0, 0.431832, 0.90195405, 0, -0.90195405, 0.431832, 0, 0, 0)
-sky_mode = 1
-
-[node name="Elevator" parent="." unique_id=873541563 instance=ExtResource("4_2y5yt")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.06, 1.9, -49.202)
-
-[node name="fall_zone" parent="." unique_id=1429938621 instance=ExtResource("5_2os1m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, 0)
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=282652845]
-environment = SubResource("Environment_jyhfs")
-
-[node name="flashlight" parent="." unique_id=1583090316 instance=ExtResource("6_go7sj")]
-transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, -0.259, 1.15, -1.585)
-
-[node name="IntroCity" parent="." unique_id=1327396088 instance=ExtResource("7_7gny6")]
-
-[connection signal="body_entered" from="fall_zone" to="Player" method="_on_fall_zone_body_entered"]
->>>>>>> dbae051c1e8670e3a3df1808a402eafefd846c4e

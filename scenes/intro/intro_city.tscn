@@ -110,7 +110,7 @@ shape = SubResource("Post")
 
 [node name="Elevator" parent="MainTowerSlot" unique_id=526304795 instance=ExtResource("lift")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -2.35)
-script = null
+destination = "res://scenes/main.tscn"
 
 [node name="Threshold" type="Marker3D" parent="MainTowerSlot" unique_id=1181398663]
 
