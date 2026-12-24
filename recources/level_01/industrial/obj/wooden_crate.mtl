@@ -1,0 +1,4 @@
+# PSX Industrial Props Vol. 1 (CC0)
+newmtl tex_wood_crate
+Kd 1.000 1.000 1.000
+map_Kd ../textures/tex_wood_crate.png

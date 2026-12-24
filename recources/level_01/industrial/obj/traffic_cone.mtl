@@ -1,0 +1,4 @@
+# PSX Industrial Props Vol. 1 (CC0)
+newmtl tex_hazard_red
+Kd 1.000 1.000 1.000
+map_Kd ../textures/tex_hazard_red.png
