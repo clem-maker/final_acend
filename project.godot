@@ -22,7 +22,7 @@ buses/default_bus_layout="uid://dacsah8htow5l"
 
 FloorTransition="*res://scripts/floor_transition.gd"
 Global="*res://scripts/globals/Global.gd"
-Soundmanager="*uid://dio3djuv3abu1"
+Soundmanager="*uid://dn5l57adkl0hs"
 
 [display]
 
@@ -152,14 +152,14 @@ quit={
 "device": -1,
 "window_id": 0,
 "alt_pressed": false,
-"shift_pressed": false,
+"shift_pressed": true,
 "ctrl_pressed": false,
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 4194305,
+"physical_keycode": 96,
 "key_label": 0,
-"unicode": 0,
+"unicode": 126,
 "location": 0,
 "echo": false,
 "script": null
