@@ -5,5 +5,6 @@ func _ready() -> void:
 func play_music() ->void:
 	print("load_music")
 	$musik.play()
-func _on_audio_stream_player_finished() -> void:
+
+func _on_musik_finished() -> void:
 	play_music()
