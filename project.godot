@@ -22,7 +22,7 @@ buses/default_bus_layout="uid://dacsah8htow5l"
 
 FloorTransition="*res://scripts/floor_transition.gd"
 Global="*res://scripts/globals/Global.gd"
-Soundmanager="*uid://dn5l57adkl0hs"
+Soundmanager="*uid://bm4rcxdoo2qqs"
 
 [display]
 
