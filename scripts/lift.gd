@@ -1,4 +1,7 @@
 extends Node3D
+signal finished_floor
+var locked := false
+var final_stop := false
 const Player = preload("res://scripts/player.gd")
 @export_file("*.tscn") var destination := ""
 @export var destination_spawn := NodePath("Elevator/Arrival")
@@ -41,6 +44,8 @@ func position_leaves(progress: float) -> void:
 		leaf.position.x = side * (edge + width*.5)
 		leaf.get_node("CollisionShape3D").shape.size.x = width
 		for part in leaf.get_children():
+			if part.name == "VisualSlot":
+				part.scale.x = width/1.39
 			if part is MeshInstance3D:
 				if part.mesh is BoxMesh:
 					part.position.x = -side*(width*.5-.023)
@@ -48,6 +53,7 @@ func position_leaves(progress: float) -> void:
 					part.scale.x = width/1.39
 
 func _physics_process(delta: float) -> void:
+	if locked: return
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("local_player")
 		return
@@ -57,7 +63,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if automatic_open and state == State.CLOSED and absf(p.x)<2 and p.z<2.8 and p.z>-.4:
 		open_doors()
-	if automatic_close and state == State.OPEN and not destination.is_empty():
+	if automatic_close and state == State.OPEN and (final_stop or not destination.is_empty()):
 		# Keep the entire capsule behind the door sweep, even during a sprint.
 		if p.z < -.68-player.capsule.radius and p.z > -3.1 and absf(p.x)<1.55 and player.is_on_floor():
 			dwell += delta
@@ -77,7 +83,7 @@ func slide(opening: bool) -> void:
 	await motion.finished
 
 func open_doors() -> void:
-	if state != State.CLOSED:
+	if locked or state != State.CLOSED:
 		return
 	state = State.OPENING
 	await slide(true)
@@ -94,7 +100,27 @@ func close_doors() -> void:
 	state = State.DEPARTING
 	await get_tree().create_timer(departure_delay).timeout
 	var manager := get_node("/root/FloorTransition")
+	if final_stop and (destination.is_empty() or not ResourceLoader.exists(destination)):
+		player.set_process_input(false)
+		await manager.fade(1,fade_duration)
+		finished_floor.emit()
+		return
 	manager.travel(self,player)
+
+func power_down() -> void:
+	locked = true
+	$ElevatorCall/Interaction.enabled = false
+	$Indicator.text = "—"
+	state = State.CLOSING
+	await slide(false)
+	state = State.CLOSED
+
+func power_up() -> void:
+	locked = false
+	$ElevatorCall/Interaction.enabled = true
+	$Indicator.text = "▲   " + floor_label
+	automatic_close = true
+	final_stop = true
 
 func recover() -> void:
 	state = State.CLOSED

@@ -17,7 +17,7 @@ func frames(count: int) -> void:
 func verify_player() -> void:
 	check(get_nodes_in_group("local_player").size() == 1, "Expected one local player")
 	check(root.find_children("*","Camera3D",true,false).size() == 1, "Duplicate camera")
-	check(root.find_children("*","Skeleton3D",true,false).size() == 1, "Duplicate rig")
+	check(get_first_node_in_group("local_player").find_children("*","Skeleton3D",true,false).size() == 1, "Duplicate rig")
 	var bodies := root.find_children("body","MeshInstance3D",true,false)
 	check(bodies.size() == 1 and (bodies[0].layers & root.get_camera_3d().cull_mask) != 0, "Body count or camera layers")
 

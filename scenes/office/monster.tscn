@@ -1,0 +1,19 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scenes/office/hunter.gd" id="1"]
+[ext_resource type="PackedScene" path="res://recources/level_01/monster/FBX/ZombieSmooth.fbx" id="2"]
+[sub_resource type="CapsuleShape3D" id="capsule"]
+height = 1.88
+radius = 0.31
+[node name="Hunter" type="CharacterBody3D" groups=["office_actor"]]
+script = ExtResource("1")
+model = ExtResource("2")
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("capsule")
+position = Vector3(0,0.94,0)
+[node name="VisualSlot" type="Node3D" parent="."]
+scale = Vector3(0.26,0.26,0.26)
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.38
+target_desired_distance = 0.42
+radius = 0.32
+path_height_offset = 0.1
