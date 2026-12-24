@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://dg2pfu0qojssq"]
 
-[ext_resource type="PackedScene" path="res://scenes/elevator.tscn" id="lift"]
 [ext_resource type="Script" uid="uid://cy3u8tugqfgiy" path="res://scenes/intro/intro.gd" id="1"]
 [ext_resource type="Script" uid="uid://x8ppn3gqhm1k" path="res://scenes/intro/district.gd" id="2"]
 [ext_resource type="Script" uid="uid://b7cugjfvsdqjv" path="res://scenes/intro/slot.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/intro/temporary_tower.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://jh8o4ehtnfke" path="res://scenes/player.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/flashlight_pickup.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://cuaop8pdtmigg" path="res://scenes/elevator.tscn" id="lift"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Night"]
 sky_top_color = Color(0.018, 0.036, 0.068, 1)
@@ -108,9 +108,9 @@ shape = SubResource("Post")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2, 3.42)
 shape = SubResource("Post")
 
-[node name="Elevator" parent="MainTowerSlot" instance=ExtResource("lift")]
-position = Vector3(0, 0.012, -2.35)
-destination = "res://scenes/main.tscn"
+[node name="Elevator" parent="MainTowerSlot" unique_id=526304795 instance=ExtResource("lift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -2.35)
+script = null
 
 [node name="Threshold" type="Marker3D" parent="MainTowerSlot" unique_id=1181398663]
 

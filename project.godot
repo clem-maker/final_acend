@@ -21,7 +21,6 @@ buses/default_bus_layout="uid://dacsah8htow5l"
 [autoload]
 
 FloorTransition="*res://scripts/floor_transition.gd"
-
 Global="*uid://bv6abroiyv75n"
 Soundmanager="*uid://dio3djuv3abu1"
 
