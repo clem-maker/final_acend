@@ -51,9 +51,3 @@ light_color = Color(0.75, 0.88, 1, 1)
 light_energy = 1.3
 shadow_enabled = true
 omni_range = 4.5
-
-[node name="Landing" type="OmniLight3D" parent="." unique_id=367884761]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 1.25)
-light_color = Color(1, 0.62, 0.29, 1)
-light_energy = 1.45
-omni_range = 4.0
