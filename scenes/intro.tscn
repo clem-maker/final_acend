@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://babtwajwtqqwx"]
 
-[ext_resource type="PackedScene" path="res://scenes/intro/intro_city.tscn" id="city"]
+[ext_resource type="PackedScene" uid="uid://dg2pfu0qojssq" path="res://scenes/intro/intro_city.tscn" id="city"]
 
 [node name="intro_scene" type="Node3D" unique_id=1069385212]
 

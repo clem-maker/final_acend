@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://c6llerdis56cf"]
+
+[ext_resource type="Script" uid="uid://cbtipskg6lljm" path="res://scripts/loading_screen.gd" id="1_hprjd"]
+[ext_resource type="Shader" uid="uid://741mdx60mi7o" path="res://scripts/loading_screen.gdshader" id="2_ku3bi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nqdg8"]
+shader = ExtResource("2_ku3bi")
+shader_parameter/progress = 0.0
+shader_parameter/circle_size = 0.5000000074506
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ku3bi"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pu4a1"]
+width = 64
+height = 64
+noise = SubResource("FastNoiseLite_ku3bi")
+
+[node name="loading_Screen" type="Control" unique_id=387372485]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hprjd")
+
+[node name="background" type="ColorRect" parent="." unique_id=1974906079]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.1684502, 0.018573867, 0.52696323, 1)
+
+[node name="headline" type="Label" parent="." unique_id=914276357]
+layout_mode = 0
+offset_left = 338.0
+offset_top = 81.0
+offset_right = 773.0
+offset_bottom = 160.0
+theme_override_colors/font_color = Color(0.22703393, 1.0349492, 0.24386548, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_outline_size = 5
+text = "Final_ascend"
+horizontal_alignment = 1
+vertical_alignment = 1
+resize_font_to_fit = true
+
+[node name="loading_bar" type="Sprite2D" parent="." unique_id=1487115720]
+material = SubResource("ShaderMaterial_nqdg8")
+position = Vector2(241, 482)
+texture = SubResource("NoiseTexture2D_pu4a1")
