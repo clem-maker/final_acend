@@ -1,7 +1,7 @@
 extends Node3D
 ## Camera-local socket. Transfer the actual item so world and view never coexist.
 const Item = preload("res://scripts/equipment_item.gd")
-@onready var camera: Camera3D = get_parent()
+@onready var camera: Node3D = get_parent()
 var current: Item
 var clearance := PhysicsRayQueryParameters3D.new()
 

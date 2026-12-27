@@ -3,7 +3,7 @@ extends Node3D
 ## Construction helpers shared by the streets and the removable tower.
 ## All visible geometry comes from the pack. Batches are transient editor previews
 ## and are rebuilt from the same layout when the scene runs.
-const Assets = preload("res://scenes/intro/assets.gd")
+var asset_library: Script
 const INTERIORS = [
 	preload("res://recources/buildings/Textures/T_dark_interior.png"),
 	preload("res://recources/buildings/Textures/T_lit_interior_1.png"),
@@ -47,7 +47,8 @@ func flush() -> void:
 
 func source(id: String) -> Mesh:
 	if not sources.has(id):
-		var scene: Node = Assets.PACK[id].instantiate()
+		if not asset_library: asset_library = load("res://scenes/intro/assets.gd")
+		var scene: Node = asset_library.PACK[id].instantiate()
 		sources[id] = scene.get_child(0).mesh
 		scene.free()
 	return sources[id]
@@ -108,6 +109,7 @@ func night_mesh(id: String, style: String) -> Mesh:
 
 # Place by horizontal centre and bottom, independent of each GLTF pivot.
 func put(id: String, at: Vector3, yaw := 0.0, size := Vector3.ONE, style := "", roll := 0.0) -> void:
+	if not Engine.is_editor_hint() and get_node("/root/Coop").dedicated: return
 	var key := id + style
 	if not meshes.has(key):
 		meshes[key] = night_mesh(id, style)
@@ -137,6 +139,7 @@ func solid(at: Vector3, size: Vector3, label := "Solid") -> void:
 
 
 func pool(at: Vector3, tint: Color, power: float, reach: float, shadows := false) -> void:
+	if not Engine.is_editor_hint() and get_node("/root/Coop").dedicated: return
 	var light := OmniLight3D.new()
 	light.name = "Pool" + str(group.get_child_count())
 	light.position = at

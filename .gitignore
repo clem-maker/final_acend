@@ -4,3 +4,8 @@
 
 # Local Substance Painter source files and autosaves
 *.spp
+
+/build/
+/deploy/server.pid
+/deploy/server.lock
+/deploy/*.log

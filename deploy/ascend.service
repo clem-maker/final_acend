@@ -1,0 +1,17 @@
+[Unit]
+Description=ASCEND co-op server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ascend
+ExecStart=%h/ascend/start.sh
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

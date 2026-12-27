@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Final_ascend"
-run/main_scene="uid://c6llerdis56cf"
+run/main_scene="res://coop/menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [audio]
@@ -20,6 +20,7 @@ buses/default_bus_layout="uid://dacsah8htow5l"
 
 [autoload]
 
+Coop="*res://coop/session.gd"
 FloorTransition="*res://scripts/floor_transition.gd"
 Global="*res://scripts/globals/Global.gd"
 Soundmanager="*uid://bm4rcxdoo2qqs"

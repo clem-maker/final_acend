@@ -18,6 +18,8 @@ const Player = preload("res://scripts/player.gd")
 
 enum State { CLOSED, OPENING, OPEN, CLOSING, DEPARTING }
 var state := State.CLOSED
+var aperture := 0.0
+var coop_round
 var dwell := 0.0
 @onready var player: Player = get_tree().get_first_node_in_group("local_player")
 
@@ -37,6 +39,7 @@ func set_open() -> void:
 func position_leaves(progress: float) -> void:
 	# Only retain the exposed panel plus a short overlap inside each jamb.
 	# The trailing edges must never protrude through a freestanding cabin.
+	aperture = progress
 	var edge := progress * 1.425
 	var width := minf(1.39,1.58-edge)
 	for leaf in [$Left,$Right]:
@@ -53,7 +56,7 @@ func position_leaves(progress: float) -> void:
 					part.scale.x = width/1.39
 
 func _physics_process(delta: float) -> void:
-	if locked: return
+	if coop_round or locked: return
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("local_player")
 		return
@@ -74,7 +77,7 @@ func _physics_process(delta: float) -> void:
 
 func slide(opening: bool) -> void:
 	var sound := opening_sound if opening else closing_sound
-	if sound:
+	if sound and not coop_round:
 		$Motor.stream = sound
 		$Motor.play()
 	var motion := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -94,11 +97,17 @@ func close_doors() -> void:
 		return
 	dwell = 0
 	state = State.CLOSING
-	player.velocity = Vector3.ZERO
-	player.set_physics_process(false)
+	if coop_round:
+		coop_round.travelling = true
+	else:
+		player.velocity = Vector3.ZERO
+		player.set_physics_process(false)
 	await slide(false)
 	state = State.DEPARTING
 	await get_tree().create_timer(departure_delay).timeout
+	if coop_round:
+		coop_round.arrive()
+		return
 	var manager := get_node("/root/FloorTransition")
 	if final_stop and (destination.is_empty() or not ResourceLoader.exists(destination)):
 		player.set_process_input(false)

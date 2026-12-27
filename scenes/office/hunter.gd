@@ -27,6 +27,10 @@ var active := false
 @onready var agent := $Agent
 
 func _ready() -> void:
+	if get_node("/root/Coop").dedicated:
+		hide()
+		$Collision.disabled = true
+		return
 	var skin := model.instantiate()
 	$VisualSlot.add_child(skin)
 	if model.resource_path.ends_with("/ZombieSmooth.fbx"):
@@ -72,6 +76,19 @@ func clear_view() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if not active: return
+	if get_parent().get("coop_round"):
+		var nearest := INF
+		var candidate: CharacterBody3D
+		for actor in get_tree().get_nodes_in_group("office_actor"):
+			if not actor.get("peer_id"): continue
+			player = actor
+			var score := global_position.distance_squared_to(actor.global_position)
+			if not clear_view(): score += 400.0
+			if score < nearest:
+				nearest = score
+				candidate = actor
+		player = candidate
+		if not player: return
 	timer -= delta
 	if state == State.IDLE:
 		if timer > 0 or position.distance_to(player.position)<7: return

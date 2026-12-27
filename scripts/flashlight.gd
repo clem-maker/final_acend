@@ -9,7 +9,7 @@ const CLICK_ON := preload("res://recources/sounds/flashlight_on.wav")
 const CLICK_OFF := preload("res://recources/sounds/flashlight_off.wav")
 
 var player: CharacterBody3D
-var camera: Camera3D
+var camera: Node3D
 @onready var lens: Node3D = get_parent()
 @onready var sound: AudioStreamPlayer = $Switch
 
@@ -94,7 +94,7 @@ func close_range_factor() -> float:
 
 func enable_scattering() -> void:
 	# Leave authored floor fog intact and avoid allocating volumetrics on other renderers.
-	if haze_density <= 0.0 or RenderingServer.get_current_rendering_method() != "forward_plus":
+	if not camera is Camera3D or haze_density <= 0.0 or RenderingServer.get_current_rendering_method() != "forward_plus":
 		return
 	original_environment = camera.environment
 	var source := original_environment if original_environment else get_world_3d().environment

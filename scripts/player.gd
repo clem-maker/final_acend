@@ -25,7 +25,7 @@ signal player_position_changed(position_xz: Vector2)
 @export var bob_amplitude := 0.025
 
 @onready var head: Node3D = $Head
-@onready var camera: Camera3D = $Head/Camera3D
+@onready var camera: Node3D = $Head/Camera3D
 @onready var camera_base_position := camera.position
 @onready var collider: CollisionShape3D = $CollisionShape3D
 @onready var capsule: CapsuleShape3D = collider.shape
@@ -47,17 +47,16 @@ var clearance := PhysicsShapeQueryParameters3D.new()
 
 
 func _ready() -> void:
-	var local := is_multiplayer_authority()
+	var local := is_multiplayer_authority() if peer_id==0 else camera is Camera3D
 	set_process_input(local)
 	set_physics_process(local)
-	camera.current = local
+	if local: camera.current = true
 	$HUD.visible = local
 	ray.enabled = local
-	if not local:
-		return
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	add_to_group("local_player")
-	camera.fov = normal_fov
+	if local:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		add_to_group("local_player")
+		camera.fov = normal_fov
 	ray.add_exception(self)
 	# Only test the overhead volume added by standing, never the floor contact.
 	var cap := CapsuleShape3D.new()
@@ -79,17 +78,27 @@ func _input(event: InputEvent) -> void:
 				deg_to_rad(-89.0), deg_to_rad(89.0))
 
 
+var peer_id := 0
+
 func _physics_process(delta: float) -> void:
+	if peer_id: return
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	update_stance(delta, captured and Input.is_action_pressed("crouch"))
+	var axis := Input.get_vector("left","right","up","down") if captured else Vector2.ZERO
+	simulate(delta,axis,captured and Input.is_action_pressed("crouch"),Input.is_action_pressed("sprint"),captured and Input.is_action_just_pressed("jump"))
+	update_camera(delta)
+	equipment.update_equipment(captured)
+	update_interaction(captured)
+
+
+func simulate(delta: float, input: Vector2, duck: bool, sprint: bool, jump: bool) -> void:
+	update_stance(delta,duck)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-	elif captured and crouch_amount == 0.0 and Input.is_action_just_pressed("jump"):
+	elif crouch_amount == 0.0 and jump:
 		velocity.y = jump_velocity
 
-	var input := Input.get_vector("left", "right", "up", "down") if captured else Vector2.ZERO
 	is_sprinting = (crouch_amount == 0.0 and input.y < 0 and is_on_floor()
-			and Input.is_action_pressed("sprint"))
+			and sprint)
 	var speed := sprint_speed if is_sprinting else lerpf(walk_speed, crouch_speed, crouch_amount)
 	var direction := global_basis * Vector3(input.x, 0, input.y)
 	var rate := deceleration if input.is_zero_approx() else acceleration
@@ -100,9 +109,6 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	grounded = is_on_floor()
 	report_position()
-	update_camera(delta)
-	equipment.update_equipment(captured)
-	update_interaction(captured)
 
 
 func report_position() -> void:
@@ -124,7 +130,10 @@ func update_stance(delta: float, crouching: bool) -> void:
 		clearance.transform = Transform3D(Basis.IDENTITY, to_global(top + Vector3.UP * extra * 0.5))
 		if not get_world_3d().direct_space_state.intersect_shape(clearance, 1).is_empty():
 			return
-	crouch_amount = move_toward(crouch_amount, target, delta * 4.5)
+	apply_stance(move_toward(crouch_amount, target, delta * 4.5))
+
+func apply_stance(amount: float) -> void:
+	crouch_amount = amount
 	var drop := crouch_amount * crouch_drop
 	capsule.height = standing_height - drop
 	collider.position.y = standing_center - drop * 0.5
@@ -146,21 +155,24 @@ func update_camera(delta: float) -> void:
 	camera.fov = lerpf(camera.fov, sprint_fov if is_sprinting else normal_fov, 1.0 - exp(-fov_speed * delta))
 
 
-func update_interaction(captured: bool) -> void:
-	prompt.hide()
-	if not captured:
-		return
+func aimed_action() -> Node:
 	ray.target_position = Vector3.FORWARD * interaction_distance
 	ray.force_raycast_update()
 	var hit := ray.get_collider() as Node
 	if not hit:
-		return
+		return null
 	var action := hit.get_node_or_null("Interaction")
 	if not action or not action.has_method("can_interact") or not action.can_interact(self):
-		return
+		return null
+	return action
+
+func update_interaction(captured: bool) -> void:
+	prompt.hide()
+	var action := aimed_action() if captured else null
+	if not action: return
 	prompt.text = "[E] " + action.get_prompt()
 	prompt.show()
-	if Input.is_action_just_pressed("interact"):
+	if not peer_id and Input.is_action_just_pressed("interact"):
 		action.interact(self)
 		prompt.hide()
 

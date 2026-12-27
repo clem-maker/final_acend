@@ -78,7 +78,6 @@ func pave(x: float,z: float,w: int,d: int,face_x := 0,face_z := 0) -> void:
 
 
 func building(id: String, center: Vector2, footprint: Vector2, height: float, yaw: float, style: String, playable := true) -> void:
-	var box := source(id).get_aabb()
 	var dims := Vector3(footprint.x,height,footprint.y)
 	if abs(sin(yaw))>.5:
 		dims = Vector3(footprint.y,height,footprint.x)
@@ -87,8 +86,10 @@ func building(id: String, center: Vector2, footprint: Vector2, height: float, ya
 	var front := Basis(Vector3.UP,yaw)*Vector3.BACK
 	var base := Vector3(center.x,0,center.y)
 	# The small townhouse includes a projecting two-metre stoop.
-	var offset := (box.get_center().z + local_size.z*.5)*stretch.z
-	put(id,base+front*offset,yaw,stretch,style)
+	if Engine.is_editor_hint() or not get_node("/root/Coop").dedicated:
+		var box := source(id).get_aabb()
+		var offset := (box.get_center().z + local_size.z*.5)*stretch.z
+		put(id,base+front*offset,yaw,stretch,style)
 	if playable:
 		solid(base,Vector3(footprint.x+.2,height,footprint.y+.2),"Building")
 	# Perimeter townhouses also project inside the boundary.

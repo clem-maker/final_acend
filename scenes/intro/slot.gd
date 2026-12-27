@@ -18,6 +18,7 @@ func refresh() -> void:
 	if is_instance_valid(visual):
 		remove_child(visual)
 		visual.queue_free()
+	if not Engine.is_editor_hint() and get_node("/root/Coop").dedicated: return
 	if model:
 		visual = model.instantiate()
 		add_child(visual)

@@ -52,7 +52,7 @@ func verify_cabin(lift: Node3D, closed: bool) -> void:
 	check(blocked(lift,center,center+Vector3.FORWARD*2), "Missing back wall")
 
 func run() -> void:
-	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+	if change_scene_to_file("res://scenes/loading_screen.tscn") != OK:
 		quit(1)
 		return
 	await scene_changed
@@ -152,5 +152,9 @@ func run() -> void:
 	await frames(70)
 	Input.action_release("up")
 	check(lift.to_local(player.global_position).z > 1 and player.is_on_floor(), "Cannot leave Main elevator")
+	# Stop the looping score and let the mixer release any outstanding switch audio.
+	root.get_node("Soundmanager/musik_intro").stop()
+	for voice in root.find_children("*","AudioStreamPlayer",true,false): voice.stop()
+	await frames(180)
 	print("Intro to Main failures: ", failures)
 	quit(failures)

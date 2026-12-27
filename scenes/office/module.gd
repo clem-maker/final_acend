@@ -39,6 +39,7 @@ func rebuild() -> void:
 		$Collision.shape = shape
 		$Collision.position = Vector3.UP*shape.size.y*.5 + collision_offset
 		$Collision.disabled = not solid
+	if not Engine.is_editor_hint() and get_node("/root/Coop").dedicated: return
 	slot.transform = Transform3D.IDENTITY
 	if model:
 		var obj := model.instantiate() as Node3D

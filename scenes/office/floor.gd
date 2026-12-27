@@ -9,6 +9,7 @@ const CARTRIDGE = preload("res://scenes/office/cartridge.tscn")
 var objective := preload("res://scenes/office/objective.gd").new(CIRCUITS)
 var installed: Array[StringName]:
 	get: return objective.installed
+var coop_round
 var outage := false
 var finished := false
 @onready var flicker: OmniLight3D = $Office/Systems.find_children("*","OmniLight3D")[0]
@@ -35,8 +36,8 @@ func _ready() -> void:
 	lift.finished_floor.connect(end.bind(true))
 	hunter.caught.connect(end.bind(false))
 	$Display/Objective.text = "01    /    OPERATIONS     •     Enter reception"
-	build_navigation()
-	remember.call_deferred()
+	if not coop_round or coop_round.net.dedicated: build_navigation()
+	if not coop_round: remember.call_deferred()
 
 func remember() -> void:
 	while manager.busy:
@@ -73,8 +74,9 @@ func build_navigation() -> void:
 	$Office.navigation_mesh = mesh
 
 func _physics_process(delta: float) -> void:
+	if coop_round and (not coop_round.net.dedicated or coop_round.travelling or not coop_round.running): return
 	if finished or manager.busy: return
-	if not outage and (player.position.x<2.8 or absf(player.position.z)>6):
+	if not outage and not objective.complete() and (coop_round.should_trip() if coop_round else (player.position.x<2.8 or absf(player.position.z)>6)):
 		outage = true
 		lift.power_down()
 		hunter.wake(player)
@@ -119,6 +121,9 @@ func insert() -> void:
 func end(success: bool) -> void:
 	if finished: return
 	finished = true
+	if coop_round:
+		coop_round.finish(success)
+		return
 	player.set_physics_process(false)
 	player.set_process_input(false)
 	hunter.active = false
@@ -131,6 +136,7 @@ func end(success: bool) -> void:
 	$Display/Result.show()
 
 func _input(event: InputEvent) -> void:
+	if coop_round: return
 	if not $Display/Result.visible or manager.busy: return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_R:
 		$Display/Result.hide()
