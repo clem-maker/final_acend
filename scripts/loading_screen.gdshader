@@ -7,6 +7,7 @@ void vertex() {
 }
 
 void fragment() {
+	
 	COLOR = step(1.-circle_size,1.0 - vec4(distance(vec2(0.5,0.5),UV)));
 	//COLOR = step(UV.x,progress);
 }

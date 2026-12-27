@@ -1,19 +1,7 @@
 [gd_scene format=3 uid="uid://c6llerdis56cf"]
 
 [ext_resource type="Script" uid="uid://cbtipskg6lljm" path="res://scripts/loading_screen.gd" id="1_hprjd"]
-[ext_resource type="Shader" uid="uid://741mdx60mi7o" path="res://scripts/loading_screen.gdshader" id="2_ku3bi"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_nqdg8"]
-shader = ExtResource("2_ku3bi")
-shader_parameter/progress = 0.0
-shader_parameter/circle_size = 0.5000000074506
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_ku3bi"]
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pu4a1"]
-width = 64
-height = 64
-noise = SubResource("FastNoiseLite_ku3bi")
+[ext_resource type="PackedScene" uid="uid://babtwajwtqqwx" path="res://scenes/intro.tscn" id="2_hprjd"]
 
 [node name="loading_Screen" type="Control" unique_id=387372485]
 layout_mode = 3
@@ -23,6 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hprjd")
+next_scene = ExtResource("2_hprjd")
 
 [node name="background" type="ColorRect" parent="." unique_id=1974906079]
 layout_mode = 0
@@ -48,7 +37,15 @@ horizontal_alignment = 1
 vertical_alignment = 1
 resize_font_to_fit = true
 
-[node name="loading_bar" type="Sprite2D" parent="." unique_id=1487115720]
-material = SubResource("ShaderMaterial_nqdg8")
-position = Vector2(241, 482)
-texture = SubResource("NoiseTexture2D_pu4a1")
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1335107985]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 135.0
+offset_top = 143.0
+offset_right = -177.0
+offset_bottom = -154.0
+grow_horizontal = 2
+grow_vertical = 2

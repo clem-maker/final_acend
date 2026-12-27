@@ -1,5 +1,7 @@
 extends Control
 
+@export var next_scene : PackedScene 
 
 func _ready() -> void:
-	Soundmanager.play_music_loading_screen()
+	await Soundmanager.play_music_loading_screen()
+	get_tree().change_scene_to_file("res://scenes/intro.tscn")
