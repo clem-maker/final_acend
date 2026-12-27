@@ -41,6 +41,7 @@ transform = Transform3D(-0.48748204, 0.069776155, 0.87034047, 0, 0.99680173, -0.
 
 [node name="Elevator" parent="." unique_id=873541563 instance=ExtResource("4_tefeu")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.6, 0.25, -0.202)
+destination = ""
 starts_open = true
 automatic_close = false
 floor_label = "01"

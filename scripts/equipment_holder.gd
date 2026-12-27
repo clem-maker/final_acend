@@ -15,10 +15,7 @@ func equip(item: Item, actor: CharacterBody3D) -> void:
 		return
 	current = item
 	clearance.exclude = [actor.get_rid()]
-	item.reparent(self, false)
-	item.position = item.view_position
-	item.rotation_degrees = item.view_rotation_degrees
-	item.equipped.emit(actor)
+	item.equip_to(self, actor)
 
 
 func update_equipment(captured: bool) -> void:
@@ -37,4 +34,4 @@ func update_equipment(captured: bool) -> void:
 		ratio = clampf((clearance.from.distance_to(hit.position) - 0.045) / length, 0.21, 1.0)
 	scale = Vector3.ONE * ratio
 	if captured and current.use_action and Input.is_action_just_pressed(current.use_action):
-		current.used.emit()
+		current.use()

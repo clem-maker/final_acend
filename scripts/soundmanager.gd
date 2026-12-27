@@ -1,17 +1,22 @@
 extends Control
 
-func _ready() -> void:
-	pass
+func play_music_level1() -> void:
+	$musik_intro.play()
 
 
-func play_music_level1() ->void:
-	print("load_music")
-	$musik.play()
-func _on_musik_level1_finished() -> void:
+func _on_musik_finished() -> void:
 	play_music_level1()
-func play_music_loading_screen() ->void:
+
+
+func play_music_loading_screen() -> void:
 	$musik_loadingscreen.play()
-func play_music_menu() ->void:
+
+
+func play_music_menu() -> void:
 	$musik_menu.play()
+
+
 func _on_musik_loadingscreen_finished() -> void:
-	get_tree().change_scene_to_file("res://scenes/intro.tscn")
+	var scene := get_tree().current_scene
+	if scene and scene.scene_file_path == "res://scenes/loading_screen.tscn":
+		get_tree().change_scene_to_file("res://scenes/intro.tscn")

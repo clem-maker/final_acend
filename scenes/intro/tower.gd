@@ -51,10 +51,10 @@ func tier(w: int,d: int,y: float,levels: int,front: float) -> void:
 	var center := Vector3(0,y,front-d*.5)
 	for side in 4:
 		var yaw := side*PI*.5
-		var basis := Basis(Vector3.UP,yaw)
+		var side_basis := Basis(Vector3.UP,yaw)
 		var width := w if side%2==0 else d
 		var depth := d if side%2==0 else w
-		var origin := center+basis*Vector3(0,0,depth*.5-.11)
+		var origin := center+side_basis*Vector3(0,0,depth*.5-.11)
 		var half := width >> 1
 		for x in range(-half+1,half,2):
 			for floor_index in levels:
@@ -63,13 +63,13 @@ func tier(w: int,d: int,y: float,levels: int,front: float) -> void:
 					light="Ice"
 				if (floor_index*3+x+side+20)%19==0 or (y>55 and abs(x)<4):
 					light="Warm"
-				put("Metal_FullWindow",origin+basis*Vector3(x,3*floor_index,0),yaw,Vector3.ONE,light)
-			put("Cornice_Metal_Center",origin+basis*Vector3(x,levels*3-.38,.09),yaw,Vector3(1,.38,1),"Bronze")
+				put("Metal_FullWindow",origin+side_basis*Vector3(x,3*floor_index,0),yaw,Vector3.ONE,light)
+			put("Cornice_Metal_Center",origin+side_basis*Vector3(x,levels*3-.38,.09),yaw,Vector3(1,.38,1),"Bronze")
 		for x in range(-half,half+1,2):
 			var accent: bool = abs(x)==half-2 or (x==0 and y>55)
-			put("Metal_Column_Center",origin+basis*Vector3(x,0,.04),yaw,Vector3(.8,levels,.85),"Bronze" if accent else "Iron")
+			put("Metal_Column_Center",origin+side_basis*Vector3(x,0,.04),yaw,Vector3(.8,levels,.85),"Bronze" if accent else "Iron")
 			if accent:
-				put("Metal_Column_Small_Center",origin+basis*Vector3(x,.1,.30),yaw,Vector3(1.2,levels-.07,.55),"GlowAmber")
+				put("Metal_Column_Small_Center",origin+side_basis*Vector3(x,.1,.30),yaw,Vector3(1.2,levels-.07,.55),"GlowAmber")
 	for x in range(1-(w >> 1),w >> 1,2):
 		for z in range(1-(d >> 1),d >> 1,2):
 			put("Roof_2x2",center+Vector3(x,levels*3-.02,z))

@@ -18,7 +18,7 @@ var had_light := false
 var light_on := false
 
 func _ready() -> void:
-	var music := get_node_or_null("/root/Soundmanager/musik") as AudioStreamPlayer
+	var music := get_node_or_null("/root/Soundmanager/musik_intro") as AudioStreamPlayer
 	if music and music.playing and music.stream.resource_path.ends_with("Title Screen.wav"):
 		music.stop()
 	player.global_transform = $Elevator/Arrival.global_transform
