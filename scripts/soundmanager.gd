@@ -1,4 +1,5 @@
 extends Control
+@export var musik_loadingscreen: AudioStreamPlayer
 
 func play_music_level1() -> void:
 	$musik_intro.play()

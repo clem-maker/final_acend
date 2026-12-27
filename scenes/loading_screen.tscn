@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://c6llerdis56cf"]
 
 [ext_resource type="Script" uid="uid://cbtipskg6lljm" path="res://scripts/loading_screen.gd" id="1_hprjd"]
-[ext_resource type="PackedScene" uid="uid://babtwajwtqqwx" path="res://scenes/intro.tscn" id="2_hprjd"]
 
 [node name="loading_Screen" type="Control" unique_id=387372485]
 layout_mode = 3
@@ -11,7 +10,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hprjd")
-next_scene = ExtResource("2_hprjd")
+next_scene_path = "res://scenes/intro.tscn"
 
 [node name="background" type="ColorRect" parent="." unique_id=1974906079]
 layout_mode = 0
@@ -49,3 +48,4 @@ offset_right = -177.0
 offset_bottom = -154.0
 grow_horizontal = 2
 grow_vertical = 2
+rounded = true
