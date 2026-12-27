@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://7kh52hv5syg6"
+path="res://.godot/imported/chainlink_fence.obj-ed5ef892e724b79b48b38f4371aa112e.mesh"
+
+[deps]
+
+files=["res://.godot/imported/chainlink_fence.obj-ed5ef892e724b79b48b38f4371aa112e.mesh"]
+
+source_file="res://recources/level_01/industrial/obj/chainlink_fence.obj"
+dest_files=["res://.godot/imported/chainlink_fence.obj-ed5ef892e724b79b48b38f4371aa112e.mesh", "res://.godot/imported/chainlink_fence.obj-ed5ef892e724b79b48b38f4371aa112e.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

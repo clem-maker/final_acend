@@ -46,9 +46,9 @@ func travel(lift: Node3D, actor: CharacterBody3D) -> void:
 		item.process_mode = Node.PROCESS_MODE_DISABLED
 		item.reparent(self,false)
 		item.hide()
-		for duplicate in next.find_children("*","Node",true,false):
-			if is_instance_valid(duplicate) and duplicate.scene_file_path == "res://scenes/flashlight_pickup.tscn":
-				duplicate.free()
+		for pickup in next.find_children("*","Area3D",true,false):
+			if is_instance_valid(pickup) and pickup.scene_file_path == "res://scenes/flashlight_pickup.tscn":
+				pickup.free()
 		var prop := next.get_node_or_null("flashlight")
 		if prop and prop.scene_file_path == "res://recources/meshes/flashlight.glb":
 			prop.free()

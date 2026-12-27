@@ -1,0 +1,31 @@
+[gd_scene format=3]
+[sub_resource type="StandardMaterial3D" id="ceramic"]
+albedo_color = Color(0.92,0.44,0.06,1)
+emission_enabled = true
+emission = Color(1,0.36,0.04,1)
+emission_energy_multiplier = 1.8
+[sub_resource type="StandardMaterial3D" id="metal"]
+metallic = 0.7
+roughness = 0.28
+[sub_resource type="CylinderMesh" id="core"]
+top_radius = 0.038
+bottom_radius = 0.038
+height = 0.19
+material = SubResource("ceramic")
+[sub_resource type="CylinderMesh" id="cap"]
+top_radius = 0.044
+bottom_radius = 0.044
+height = 0.045
+material = SubResource("metal")
+[node name="Cartridge" type="Node3D"]
+[node name="Barrel" type="MeshInstance3D" parent="."]
+rotation = Vector3(0,0,1.5708)
+mesh = SubResource("core")
+[node name="A" type="MeshInstance3D" parent="."]
+position = Vector3(0.105,0,0)
+rotation = Vector3(0,0,1.5708)
+mesh = SubResource("cap")
+[node name="B" type="MeshInstance3D" parent="."]
+position = Vector3(-0.105,0,0)
+rotation = Vector3(0,0,1.5708)
+mesh = SubResource("cap")

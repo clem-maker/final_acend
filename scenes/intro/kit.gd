@@ -114,10 +114,10 @@ func put(id: String, at: Vector3, yaw := 0.0, size := Vector3.ONE, style := "", 
 	var box: AABB = meshes[key].get_aabb()
 	var pivot := box.get_center()
 	pivot.y = box.position.y
-	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, roll) * Basis.from_scale(size)
+	var placement_basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, roll) * Basis.from_scale(size)
 	if not batches.has(key):
 		batches[key] = []
-	batches[key].append(Transform3D(basis, at - basis * pivot))
+	batches[key].append(Transform3D(placement_basis, at - placement_basis * pivot))
 
 
 func solid(at: Vector3, size: Vector3, label := "Solid") -> void:

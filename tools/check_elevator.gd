@@ -1,5 +1,7 @@
 extends SceneTree
 # Run with Godot --fixed-fps 60 --script tools/check_elevator.gd
+# Allow real time for the startup audio even when running at a fixed timestep.
+# Append -- --flashlight to exercise the equipped path as well.
 var failures := 0
 
 func _initialize() -> void:
@@ -14,10 +16,24 @@ func frames(count: int) -> void:
 	for i in count:
 		await physics_frame
 
+func press(action: StringName) -> void:
+	Input.action_press(action)
+	await frames(3)
+	Input.action_release(action)
+	await frames(8)
+
+func verify_lamp(item, player, powered: bool) -> void:
+	var beam = item.get_node("Beam")
+	check(item.equipped.get_connections().size()==1, "Expected one equipped listener")
+	check(item.used.get_connections().size()==1, "Expected one used listener")
+	check(item.get_parent()==player.equipment and player.equipment.current==item, "Wrong holder")
+	check(beam.player==player and beam.camera==player.camera, "Stale actor or camera")
+	check(beam.powered==powered and beam.visible==powered, "Unexpected flashlight power")
+
 func verify_player() -> void:
 	check(get_nodes_in_group("local_player").size() == 1, "Expected one local player")
 	check(root.find_children("*","Camera3D",true,false).size() == 1, "Duplicate camera")
-	check(root.find_children("*","Skeleton3D",true,false).size() == 1, "Duplicate rig")
+	check(get_first_node_in_group("local_player").find_children("*","Skeleton3D",true,false).size() == 1, "Duplicate rig")
 	var bodies := root.find_children("body","MeshInstance3D",true,false)
 	check(bodies.size() == 1 and (bodies[0].layers & root.get_camera_3d().cull_mask) != 0, "Body count or camera layers")
 
@@ -40,6 +56,14 @@ func run() -> void:
 		quit(1)
 		return
 	await scene_changed
+	if current_scene.scene_file_path == "res://scenes/loading_screen.tscn":
+		var deadline := Time.get_ticks_msec() + 20000
+		while not current_scene or current_scene.scene_file_path == "res://scenes/loading_screen.tscn":
+			if Time.get_ticks_msec() > deadline:
+				push_error("Loading screen did not advance to Intro")
+				quit(1)
+				return
+			await process_frame
 	await frames(15)
 	verify_player()
 	var player = get_first_node_in_group("local_player")
@@ -51,6 +75,23 @@ func run() -> void:
 	verify_cabin(lift,true)
 	player.set_process_input(false)
 	player.rotation.y = 0
+	var lamp = current_scene.get_node("IntroCity/FlashlightPickup/Flashlight")
+	await press(&"flashlight")
+	check(not player.equipment.current and not lamp.get_node("Beam").powered, "F before pickup")
+	var equipped := OS.get_cmdline_user_args().has("--flashlight")
+	if equipped:
+		player.head.rotation.x = -.9
+		await frames(6)
+		check(player.prompt.visible, "No pickup prompt")
+		await press(&"interact")
+		verify_lamp(lamp,player,false)
+		check(not current_scene.has_node("IntroCity/FlashlightPickup"), "Pickup remained in city")
+		await press(&"flashlight")
+		verify_lamp(lamp,player,true)
+		await press(&"flashlight")
+		verify_lamp(lamp,player,false)
+		await press(&"flashlight")
+		verify_lamp(lamp,player,true)
 	player.head.rotation.x = 0
 	Input.action_press("up")
 	Input.action_press("sprint")
@@ -97,7 +138,16 @@ func run() -> void:
 	verify_cabin(lift,false)
 	player = get_first_node_in_group("local_player")
 	check(player.global_position.distance_to(lift.get_node("Arrival").global_position)<.05, "Incorrect spawn")
-	check(not player.equipment.current and manager.curtain.modulate.a == 0, "Unexpected equipment or overlay")
+	check(manager.curtain.modulate.a == 0, "Overlay remained visible")
+	if equipped:
+		verify_lamp(lamp,player,true)
+		check(not current_scene.has_node("FlashlightPickup"), "Duplicate pickup in Main")
+		await press(&"flashlight")
+		verify_lamp(lamp,player,false)
+		await press(&"flashlight")
+		verify_lamp(lamp,player,true)
+	else:
+		check(not player.equipment.current and current_scene.has_node("FlashlightPickup"), "Unexpected ownership")
 	Input.action_press("up")
 	await frames(70)
 	Input.action_release("up")

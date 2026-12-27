@@ -3,6 +3,15 @@ extends StaticBody3D
 # The GLB is a solid facade. Keep its threshold surround and two recessed
 # panels, omitting the solid backing and bottom cap to open a real passage.
 const MODEL = preload("res://recources/meshes/elevator.glb")
+## Optional complete visual kit in metres. The two leaves use their centre pivots.
+@export var interior: PackedScene
+@export var left_panel: PackedScene
+@export var right_panel: PackedScene
+@export var visual_transform := Transform3D.IDENTITY
+@export var left_transform := Transform3D.IDENTITY
+@export var right_transform := Transform3D.IDENTITY
+@export var collision_overrides: Dictionary[String, AABB] = {}
+var shape_index := 0
 
 func finish(tint: String, metal := .6, rough := .36) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -64,6 +73,20 @@ func _ready() -> void:
 		block(Vector3(0,2.775,z),Vector3(1.52,.04,.16),lamp)
 	for z in [-.07,-.18,-.29]:
 		block(Vector3(0,.005,z),Vector3(2.78,.006,.022),rail)
+	replace_visual(self,interior,visual_transform)
+	replace_visual($"../Left",left_panel,left_transform)
+	replace_visual($"../Right",right_panel,right_transform)
+
+func replace_visual(body: Node3D, scene: PackedScene, adjustment: Transform3D) -> void:
+	if not scene: return
+	for child in body.get_children():
+		if child is MeshInstance3D: child.hide()
+	var slot := Node3D.new()
+	slot.name = "VisualSlot"
+	body.add_child(slot)
+	var model := scene.instantiate() as Node3D
+	slot.add_child(model)
+	model.transform = adjustment * model.transform
 
 func block(at: Vector3, size: Vector3, mat: Material, collide := false, parent: Node = self) -> void:
 	var view := MeshInstance3D.new()
@@ -75,6 +98,12 @@ func block(at: Vector3, size: Vector3, mat: Material, collide := false, parent: 
 	parent.add_child(view)
 	if collide:
 		var col := CollisionShape3D.new()
+		col.name = ["LeftJamb","LeftWall","RightJamb","RightWall","Rear","Floor","Ceiling"][shape_index]
+		shape_index += 1
+		if collision_overrides.has(col.name):
+			var bounds := collision_overrides[col.name]
+			size = bounds.size
+			at = bounds.get_center()
 		var shape := BoxShape3D.new()
 		shape.size = size
 		col.position = at

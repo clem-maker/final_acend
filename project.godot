@@ -23,11 +23,16 @@ buses/default_bus_layout="uid://dacsah8htow5l"
 FloorTransition="*res://scripts/floor_transition.gd"
 Global="*res://scripts/globals/Global.gd"
 Soundmanager="*uid://bm4rcxdoo2qqs"
+SceneLoader="*uid://ds8d171fe3wya"
 
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[filesystem]
+
+import/blender/enabled=false
 
 [global_group]
 
