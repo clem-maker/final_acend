@@ -2,6 +2,27 @@
 
 One Godot 4.8 process on the Pi runs one private party of 1–4 players. The first player to create the room becomes lobby leader. No Windows machine hosts simulation. Use matching builds on every device. The shipped configuration binds only to loopback until you choose an interface.
 
+## Update a running Raspberry Pi server
+
+Use the same normal Linux account that owns the existing installation. This update assumes the existing server directory is `$HOME/ascend`. It keeps the installed server.cfg, Tailscale IP, UDP port, launcher and systemd service. No network changes are required.
+
+1. Finish your current game. Copy **ascend.arm64**, **ascend.pck**, **SHA256SUMS** and **update.sh** together into a **separate** folder `$HOME/ascend-update` on the Pi. Keep the two matching build files together. Do not copy over the running folder.
+2. If using the manual launcher, stop it with `~/ascend/stop.sh`. If using the active user service, leave it running for the updater.
+3. In a Pi terminal run
+
+```sh
+cd "$HOME/ascend-update"
+sh ./update.sh
+```
+
+The updater checks the hashes and runs the new release with `--verify-server` without binding a network port. Expect both Intro and Main to be checked with two actors and zero cameras. If the check fails, keep the old files. On success the updater stops the active user service, checks the launcher lock, saves the previous binary and PCK together under the home directory and replaces only those two files. An active user service restarts automatically.
+
+4. For manual startup run `~/ascend/start.sh`. For the service use `journalctl --user -u ascend.service -f` to read logs. Check for the same Tailscale address and UDP port as before. After joining, expect a ready entry for every peer followed by "Simulation running on floor 0" and later floor 1.
+5. Use matching Windows clients. Close the game first. Keep the old build in a separate directory. When using an existing Godot 4.8 standard Windows release client, replace its companion ASCEND.pck with the new Windows ASCEND.pck. The Pi's ascend.pck is a different file. Players using the editor should use the updated project. Reconnect using the same address.
+
+For rollback, stop the game service with `systemctl --user stop ascend.service` or stop the manual process with `~/ascend/stop.sh`. Copy the previous ascend.arm64 and ascend.pck from the backup folder printed by the updater to `~/ascend/`, run `chmod 750 ~/ascend/ascend.arm64` and start the same way as before.
+
+
 ## Build on Windows
 
 1. Open final_acend/project.godot in Godot 4.8 stable. Wait for imports. In Editor → Manage Export Templates install the **matching 4.8 stable standard** templates from Godot. A different minor version is insufficient. Verify the Linux ARM64 release template is installed. No editor or templates are needed on the Pi.
@@ -14,7 +35,9 @@ New-Item -ItemType Directory -Force build/pi,build/windows
 if ($LASTEXITCODE -ne 0) { throw "Server export failed" }
 & $godot --headless --export-release "Windows Client" build/windows/ASCEND.exe
 if ($LASTEXITCODE -ne 0) { throw "Client export failed" }
-Copy-Item deploy/start.sh,deploy/stop.sh,deploy/ascend.service,deploy/server.cfg build/pi/
+Copy-Item deploy/start.sh,deploy/stop.sh,deploy/ascend.service,deploy/server.cfg,deploy/update.sh build/pi/
+$checks = foreach ($file in "ascend.arm64","ascend.pck") { (Get-FileHash "build/pi/$file").Hash.ToLowerInvariant() + "  " + $file }
+[IO.File]::WriteAllText("$PWD/build/pi/SHA256SUMS",($checks -join "`n")+"`n")
 Get-ChildItem build/pi,build/windows
 ```
 

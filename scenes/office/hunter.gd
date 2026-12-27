@@ -69,25 +69,49 @@ func enter(next: State, duration := 0.0) -> void:
 	if state in [State.PATROL,State.RETURN]:
 		goal = patrol_point()
 
-func clear_view() -> bool:
-	var ray := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*1.52,player.camera.global_position)
-	ray.exclude = [get_rid(),player.get_rid()]
+func clear_view(actor: CharacterBody3D) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*1.52,actor.camera.global_position)
+	# Co-op capsules share layer 2 and can overlap. Test world occlusion,
+	# otherwise two players can obscure each other's eyes at the same spot.
+	if actor.peer_id: ray.collision_mask = actor.collision_mask
+	ray.exclude = [get_rid(),actor.get_rid()]
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func can_see(actor: CharacterBody3D, diff: Vector3) -> bool:
+	var facing := global_basis.z.dot(diff.normalized()) > cos(deg_to_rad(view_degrees*.5))
+	return diff.length()<sight and (facing or diff.length()<2.1) and clear_view(actor)
+
+func can_hear(actor: CharacterBody3D, distance: float) -> bool:
+	var noise := actor.velocity.length()
+	return actor.crouch_amount < .2 and noise>2 and distance<hearing*(1.55 if noise>5 else .65)
+
+func select_target(actors: Dictionary) -> void:
+	# A teammate behind the hunter must not mask a visible player ahead.
+	# Keep the original attack target until the bite resolves or they leave.
+	if state==State.ATTACK:
+		if is_instance_valid(player) and player.is_inside_tree(): return
+		enter(State.SEARCH,1.1)
+	var best := INF
+	var priority := -1
+	player = null
+	for actor: CharacterBody3D in actors.values():
+		var diff := actor.global_position-global_position
+		diff.y = 0
+		var distance := diff.length()
+		var rank := 0
+		if state!=State.IDLE:
+			if can_see(actor,diff): rank = 2
+			elif can_hear(actor,distance): rank = 1
+		if rank>priority or (rank==priority and distance<best):
+			priority = rank
+			best = distance
+			player = actor
 
 func _physics_process(delta: float) -> void:
 	if not active: return
-	if get_parent().get("coop_round"):
-		var nearest := INF
-		var candidate: CharacterBody3D
-		for actor in get_tree().get_nodes_in_group("office_actor"):
-			if not actor.get("peer_id"): continue
-			player = actor
-			var score := global_position.distance_squared_to(actor.global_position)
-			if not clear_view(): score += 400.0
-			if score < nearest:
-				nearest = score
-				candidate = actor
-		player = candidate
+	var round_node = get_parent().get("coop_round")
+	if round_node:
+		select_target(round_node.actors)
 		if not player: return
 	timer -= delta
 	if state == State.IDLE:
@@ -98,13 +122,11 @@ func _physics_process(delta: float) -> void:
 	var diff := player.global_position-global_position
 	diff.y = 0
 	var distance := diff.length()
-	var facing := global_basis.z.dot(diff.normalized()) > cos(deg_to_rad(view_degrees*.5))
-	var seen := distance < sight and (facing or distance<2.1) and clear_view()
-	var noise: float = player.velocity.length()
-	var heard: bool = player.crouch_amount < .2 and noise>2 and distance<hearing*(1.55 if noise>5 else .65)
+	var seen := can_see(player,diff)
+	var heard := can_hear(player,distance)
 	if state == State.ATTACK:
 		if timer>0: return
-		if distance<reach+.12 and clear_view():
+		if distance<reach+.12 and clear_view(player):
 			active = false
 			caught.emit()
 			return

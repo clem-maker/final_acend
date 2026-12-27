@@ -28,7 +28,52 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(leave.bind("Could not reach server"))
 	multiplayer.server_disconnected.connect(leave.bind("Connection lost"))
 	if dedicated:
-		serve()
+		if "--verify-server" in OS.get_cmdline_user_args():
+			verify_server.call_deferred()
+		elif check_dependencies():
+			serve()
+		else:
+			get_tree().quit(1)
+
+# ResourceLoader follows Godot's .import and .remap entries in the actual PCK.
+# Scene dependency discovery alone misses script inheritance and some preloads.
+func check_dependencies() -> bool:
+	var ok := true
+	for path in FLOORS + [
+		"res://coop/round.gd", "res://scenes/intro/kit.gd",
+		"res://recources/buildings/Textures/T_Concrete_BaseColor.png",
+		"res://recources/buildings/Textures/T_dark_interior.png",
+		"res://recources/buildings/Textures/T_lit_interior_1.png",
+		"res://recources/buildings/Textures/T_lit_interior_2.png",
+		"res://scenes/player.tscn", "res://scenes/flashlight_pickup.tscn",
+		"res://scenes/office/objective.gd", "res://scenes/office/decay.gdshader",
+		"res://scenes/office/cartridge.tscn", "res://recources/meshes/elevator.glb",
+		"res://recources/animations/player.res", "res://recources/meshes/flashlight.res",
+		"res://recources/images/flashlight_beam.res", "res://recources/sounds/flashlight_on.wav",
+		"res://recources/sounds/flashlight_off.wav"
+	]:
+		if not ResourceLoader.exists(path):
+			push_error("Missing dedicated server dependency: " + path)
+			ok = false
+	return ok
+
+func verify_server() -> void:
+	var ok := check_dependencies()
+	if ok:
+		# Exercise the real two-actor setup, including a carried light, without binding UDP.
+		party = {2:["Check A",true],3:["Check B",true]}
+		for i in FLOORS.size():
+			if not mount(i,{} if i==0 else {2:true}):
+				ok = false
+				break
+			if not world.find_children("*","Camera3D",true,false).is_empty() or world.actors.size()!=2:
+				ok = false
+			log_event("Checked " + FLOORS[i])
+			clear_world()
+			await get_tree().process_frame
+		party.clear()
+	log_event("Server package check passed" if ok else "Server package check FAILED")
+	get_tree().quit(0 if ok else 1)
 
 func note(value: String) -> void:
 	message = value
@@ -67,7 +112,7 @@ func serve() -> void:
 	log_event("Listening on %s UDP %s" % [address,port])
 
 func _process(_delta: float) -> void:
-	if not dedicated: return
+	if not dedicated or not multiplayer.multiplayer_peer is ENetMultiplayerPeer: return
 	var now := Time.get_ticks_msec()
 	for id in timeout.keys():
 		if now > timeout[id]:
@@ -208,23 +253,36 @@ func begin(index: int, retry := false) -> void:
 	restarts.clear()
 	epoch += 1
 	log_event("Loading floor %d epoch %d" % [index,epoch])
+	# Never release clients into a level without a working server simulation.
+	if not mount(index,checkpoint):
+		for id in party: multiplayer.multiplayer_peer.disconnect_peer(id)
+		return
 	for id in party:
 		timeout[id] = Time.get_ticks_msec()+60000
 		load_floor.rpc_id(id,index,epoch,checkpoint)
-	mount(index,checkpoint)
 
-func mount(index: int, lights: Dictionary) -> void:
+func mount(index: int, lights: Dictionary) -> bool:
 	clear_world()
-	world = load("res://coop/round.gd").new()
+	var controller := load("res://coop/round.gd") as Script
+	if not controller or not controller.can_instantiate():
+		push_error("Cannot initialize co-op round")
+		return false
+	world = controller.new()
 	world.name = "Round"
 	add_child(world)
-	world.setup(self,index,lights)
+	if not world.setup(self,index,lights):
+		push_error("Cannot initialize " + FLOORS[index])
+		clear_world()
+		return false
 	changed.emit()
+	return true
 
 @rpc("authority","reliable")
 func load_floor(index: int, serial: int, lights: Dictionary) -> void:
 	epoch = serial
-	mount(index,lights)
+	if not mount(index,lights):
+		leave.call_deferred("Floor load failed. Check the game files.")
+		return
 	loaded.rpc_id(1,serial)
 
 @rpc("any_peer","reliable")
@@ -233,6 +291,7 @@ func loaded(serial: int) -> void:
 	if dedicated and world and serial==epoch and party.has(id):
 		timeout.erase(id)
 		world.loaded[id] = true
+		log_event("Peer %d ready on floor %d (%d/%d)" % [id,world.index,world.loaded.size(),party.size()])
 
 @rpc("any_peer","call_remote","unreliable_ordered",1)
 func steer(serial: int, axis: Vector2, look: Vector2, flags: int) -> void:

@@ -20,14 +20,20 @@ var me
 var hunter_target: Array = []
 var status: Label
 
-func setup(session, floor_index: int, carried: Dictionary) -> void:
+func setup(session, floor_index: int, carried: Dictionary) -> bool:
 	net = session
 	index = floor_index
 	lamps = carried.duplicate()
-	level = load(net.FLOORS[index]).instantiate()
+	var packed := load(net.FLOORS[index]) as PackedScene
+	if not packed or not packed.can_instantiate(): return false
+	level = packed.instantiate()
+	if not level: return false
 	var first = level.find_child("Player",true,false)
-	var parent = first.get_parent()
 	lift = level.find_child("Elevator",true,false)
+	if not first or not first.has_method("simulate") or not lift or not lift.has_method("position_leaves"):
+		level.free()
+		return false
+	var parent = first.get_parent()
 	lift.coop_round = self
 	if "coop_round" in level: level.coop_round = self
 	var ids: Array = net.party.keys()
@@ -95,6 +101,8 @@ func setup(session, floor_index: int, carried: Dictionary) -> void:
 	else:
 		net.log_event("Simulation actors=%d cameras=%d" % [actors.size(),find_children("*","Camera3D",true,false).size()])
 
+	return actors.size()==net.party.size() and (net.dedicated or is_instance_valid(me))
+
 func drop(id: int) -> void:
 	if not actors.has(id): return
 	var old = actors[id]
@@ -103,6 +111,7 @@ func drop(id: int) -> void:
 	controls.erase(id)
 	presses.erase(id)
 	loaded.erase(id)
+	targets.erase(id)
 	if old.name == &"Player":
 		old.name = "Departed"
 		var next = actors.values()[0]
@@ -201,8 +210,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if over: return
 	if not running:
-		if loaded.size()!=actors.size(): return
+		if actors.is_empty() or loaded.size()!=actors.size(): return
 		running = true
+		net.log_event("Simulation running on floor %d" % index)
 		net.broadcast("go",[])
 	if not travelling:
 		for id in actors: step_actor(id,delta)
