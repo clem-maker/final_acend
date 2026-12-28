@@ -7,7 +7,7 @@ func pause(sec):
 	await create_timer(sec).timeout
 func walk(x,z):
 	var target := Vector2(x,z)
-	for j in 290:
+	for j in 510:
 		if room.level.finished:
 			print("captured ",p.position)
 			quit(1)
@@ -16,7 +16,7 @@ func walk(x,z):
 		if d.length()<.32: break
 		p.rotation.y = atan2(-d.x,-d.y)
 		Input.action_press("up")
-		if d.length()>2: Input.action_press("sprint")
+		if d.length()>2 and not Input.is_action_pressed("crouch"): Input.action_press("sprint")
 		else: Input.action_release("sprint")
 		await physics_frame
 	Input.action_release("up")
@@ -39,22 +39,26 @@ func use(x,y,z,_chosen):
 	p.head.rotation.x = 0
 
 func run():
-	var lab=OS.get_cmdline_user_args().has("lab")
-	change_scene_to_file("res://levels/ASCEND_Level_03/scenes/laboratory.tscn" if lab else "res://levels/ASCEND_Level_02/scenes/hospital.tscn")
-	await scene_changed
-	await pause(.5)
-	if not lab:
-		room={"level":current_scene}
-		p=current_scene.player
-		await hospital()
+	var args=OS.get_cmdline_user_args()
+	var start_floor = 5 if "machine" in args else 4 if "quarantine" in args else 3 if "lab" in args else 2
+	change_scene_to_file(root.get_node("Coop").FLOORS[start_floor])
+	for i in range(start_floor,6):
 		await scene_changed
 		await pause(1.2)
-	room={"level":current_scene}
-	p=current_scene.player
-	await laboratory()
+		room={"level":current_scene}
+		p=current_scene.player
+		p.set_process_input(false)
+		print("Offline ",current_scene.name)
+		if i==2: await hospital()
+		elif i==3: await laboratory()
+		elif i==4: await quarantine()
+		else: await machine()
 	await pause(3.2)
 	print("END ",current_scene.get_node("Display/Result").text)
 	check(current_scene.finished and current_scene.cleared and current_scene.lift.state==4)
+	unload_current_scene()
+	var until := Time.get_ticks_msec()+500
+	while Time.get_ticks_msec()<until: await process_frame
 	quit()
 func pass_gate(side,z):
 	var width = room.level.wide
@@ -152,3 +156,104 @@ func check(ok):
 		push_error("Route failed")
 		quit(1)
 
+
+func quarantine():
+	await walk(0,14)
+	await walk(-2.77,12.31)
+	await use(-2.79,1.35,11.08,host)
+	await pause(.49)
+	await use(-2.79,1.35,11.08,host)
+	await pause(.49)
+	check(room.level.booths.Locker0.actor!=null)
+	if host:
+		check(p.concealed and not room.level.booths.Locker0.action.enabled)
+		Input.action_press("interact")
+		await pause(.1)
+		Input.action_release("interact")
+		await pause(.4)
+		check(not p.concealed and root.get_camera_3d()==p.camera)
+	else: await pause(.5)
+	print("Locker exit ",p.position)
+	await walk(0,14)
+	await pass_gate(-1,14)
+	await walk(-10,14)
+	await use(-10,1.4,11.86,host)
+	await walk(0,14)
+	await pass_gate(1,14)
+	await walk(8,14)
+	await use(8,1.34,12.01,host)
+	await pause(.5)
+	if host:
+		check(p.station and root.get_camera_3d()!=p.camera and root.get_camera_3d().get_cull_mask_value(20))
+		Input.action_press("jump")
+		await pause(.08)
+		Input.action_release("jump")
+		await pause(.42)
+		check(p.station.view_id(p)=="1")
+		Input.action_press("interact")
+		await pause(.08)
+		Input.action_release("interact")
+		await pause(.42)
+		check(not p.station and root.get_camera_3d()==p.camera)
+	else: await pause(1.)
+	await walk(11,14)
+	await use(11,1.33,12.01,not host)
+	await walk(0,14)
+	await walk(0,-4)
+	Input.action_press("crouch")
+	await pass_gate(1,-15)
+	await walk(10,-15)
+	Input.action_release("crouch")
+	await pause(.32)
+	await walk(10,-16.42)
+	await use(10,1.42,-18.02,host)
+	check(room.level.cleared)
+	await walk(10,-15)
+	await walk(0,-15)
+	await leave_sector()
+
+func machine():
+	await walk(0,16)
+	await pass_gate(-1,16)
+	await walk(-13.5,16)
+	await walk(-13.5,13.4)
+	await use(-13.5,1.54,11.81,host)
+	await walk(-13.5,16)
+	await walk(-7,16)
+	await walk(-7,0)
+	await walk(-7.53,0)
+	await use(-9,1.4,0,host)
+	await pause(.82)
+	await walk(-14,0)
+	await walk(-14,-1.05)
+	await use(-14,1.47,-2.62,not host)
+	await walk(-14,0)
+	await walk(-7,0)
+	await walk(-7,17.6)
+	await walk(10,17.6)
+	await walk(10,3.8)
+	print("Upper ",p.position)
+	check(p.position.y>2.9)
+	await walk(10,-1.15)
+	await use(11.13,4.55,-2,host)
+	await walk(10,2.38)
+	await use(11.13,4.55,2,not host)
+	await walk(10,-5.24)
+	await use(11.13,4.55,-6,host)
+	await use(8.82,4.58,-6.02,not host)
+	print("Coolant ",room.level.flow,room.level.routed)
+	check(room.level.routed)
+	await walk(10,-17.8)
+	await walk(-7,-17.8)
+	await walk(-7.55,-16)
+	await use(-9,1.4,-16,host)
+	await pause(.82)
+	await walk(-15,-16)
+	await walk(-15,-18.68)
+	await use(-15,1.42,-20.3,host)
+	check(room.level.cleared)
+	await walk(-15,-16)
+	await walk(-7,-16)
+	await walk(-7,-18)
+	await walk(0,-18)
+	await leave_sector()

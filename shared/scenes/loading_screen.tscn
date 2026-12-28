@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://shared/scripts/animation_player.gd" id="3_rig"]
 [ext_resource type="Script" path="res://shared/scripts/cabin.gd" id="4_cabin"]
 [ext_resource type="Script" path="res://shared/scripts/flashlight.gd" id="5_light"]
+[ext_resource type="Script" path="res://shared/scripts/atmosphere.gd" id="6_detail"]
 
 [node name="loading_Screen" type="Control" unique_id=387372485]
 layout_mode = 3
@@ -15,7 +16,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hprjd")
 next_scene_path = "res://levels/ASCEND_Intro/scenes/intro.tscn"
-startup_scripts = Array[Script]([ExtResource("2_city"), ExtResource("3_rig"), ExtResource("4_cabin"), ExtResource("5_light")])
+startup_scripts = Array[Script]([ExtResource("2_city"), ExtResource("3_rig"), ExtResource("4_cabin"), ExtResource("5_light"), ExtResource("6_detail")])
 
 [node name="background" type="ColorRect" parent="." unique_id=1974906079]
 layout_mode = 0

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://do81b2u807ijw"]
 
+[ext_resource type="Script" path="res://shared/scripts/atmosphere.gd" id="detail"]
 [ext_resource type="PackedScene" uid="uid://jh8o4ehtnfke" path="res://shared/scenes/player.tscn" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://c1v8sfippa820" path="res://shared/scenes/fall_zone.tscn" id="3_sugp2"]
 [ext_resource type="PackedScene" uid="uid://cuaop8pdtmigg" path="res://shared/scenes/elevator.tscn" id="4_tefeu"]
@@ -79,3 +80,10 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 
 [connection signal="body_entered" from="fall_zone" to="Player" method="_on_fall_zone_body_entered"]
+
+[node name="Patina" type="Node3D" parent="."]
+script = ExtResource("detail")
+floor_id = 1
+
+[node name="Structure" type="NavigationRegion3D" parent="Patina"]
+[node name="Visuals" type="Node3D" parent="Patina"]

@@ -19,6 +19,96 @@ var tick := 0
 var me
 var hunter_target: Array = []
 var status: Label
+var slots: Array[Node3D] = []
+var used: Array = []
+const PICKUP := preload("res://shared/scenes/flashlight_pickup.tscn")
+
+# The server decides the supply. Marker zero also serves a direct offline launch.
+func prepare_supply():
+	var item = level.find_child("FlashlightPickup",true,false)
+	if not item: return
+	var holder = item.get_parent()
+	if not index:
+		for i in 4: slots.append(holder.get_node("Torch%d" % i))
+	else:
+		for dx in [0.,-.19,.19,-.36]:
+			var marker := Marker3D.new()
+			marker.position = item.position + Vector3.RIGHT*dx
+			marker.position.y = 1.122 if index==1 else .892
+			holder.add_child(marker)
+			slots.append(marker)
+	item.free()
+	restock()
+
+func restock(ids := []):
+	if slots.is_empty(): return
+	var required := actors.size()-lamps.size()
+	var existing := supply_ids()
+	if ids:
+		for k in existing.duplicate():
+			if k not in ids:
+				slots[k].get_parent().get_node("FlashlightPickup"+(str(k) if k else "")).free()
+				existing.erase(k)
+	while existing.size()>required:
+		var i: int = existing.pop_back()
+		slots[i].get_parent().get_node("FlashlightPickup"+(str(i) if i else "")).free()
+	for i in slots.size():
+		if existing.size()>=required: break
+		if i in existing or (ids and i not in ids): continue
+		var item := PICKUP.instantiate()
+		item.name = "FlashlightPickup"+(str(i) if i else "")
+		item.transform = slots[i].transform
+		slots[i].get_parent().add_child(item)
+		existing.append(i)
+
+func give_lamp(actor, on: bool):
+	var pickup := PICKUP.instantiate()
+	add_child(pickup)
+	actor.equipment.equip(pickup.get_node("Flashlight"),actor)
+	pickup.queue_free()
+	if not net.dedicated: actor.equipment.current.get_node("Beam").restore_power(on)
+
+
+func add_returning(id: int, state: Array):
+	var actor = load("res://shared/scenes/player.tscn").instantiate()
+	actor.name = "Peer%d" % id
+	actor.peer_id = id
+	actor.inventory = bag
+	actor.collision_layer = 2
+	actor.collision_mask = 1
+	actor.get_node("Head/Camera3D/InteractionRay").collision_mask = 1
+	var cam = actor.get_node("Head/Camera3D")
+	var socket := Node3D.new()
+	socket.transform = cam.transform
+	cam.replace_by(socket)
+	cam.free()
+	socket.name = "Camera3D"
+	if net.dedicated:
+		actor.get_node("AnimationController").free()
+		actor.get_node("rigged_charakter").free()
+	else:
+		var tag := Label3D.new()
+		tag.text = net.party[id][0]
+		tag.font_size = 30
+		tag.position.y = 2.26
+		tag.pixel_size = .002
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		actor.add_child(tag)
+	actors[id] = actor
+	actors.values()[0].get_parent().add_child(actor)
+	actor.add_to_group("office_actor")
+	actor.global_transform = state[0]
+	if state[1]!=null:
+		lamps[id] = state[1]
+		give_lamp(actor,state[1])
+	restock()
+
+func supply_ids() -> Array:
+	var result := []
+	for i in slots.size():
+		var item = slots[i].get_parent().get_node_or_null("FlashlightPickup"+(str(i) if i else ""))
+		if item and not item.is_queued_for_deletion(): result.append(i)
+	return result
 
 func setup(session, floor_index: int, carried: Dictionary) -> bool:
 	net = session
@@ -80,11 +170,7 @@ func setup(session, floor_index: int, carried: Dictionary) -> bool:
 		actor.global_transform = spawn.translated_local(Vector3(offset,0,(-.84 if index else .84) if slot==3 else 0.0))
 		actor.add_to_group("office_actor")
 		if lamps.has(id):
-			var pickup = load("res://shared/scenes/flashlight_pickup.tscn").instantiate()
-			add_child(pickup)
-			actor.equipment.equip(pickup.get_node("Flashlight"),actor)
-			pickup.queue_free()
-			if not net.dedicated: actor.equipment.current.get_node("Beam").restore_power(lamps[id])
+			give_lamp(actor,lamps[id])
 		if actor != me and not net.dedicated:
 			var tag := Label3D.new()
 			tag.text = net.party[id][0]
@@ -93,6 +179,7 @@ func setup(session, floor_index: int, carried: Dictionary) -> bool:
 			tag.pixel_size = .002
 			tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			actor.add_child(tag)
+	prepare_supply()
 	doors = get_tree().get_nodes_in_group("office_door")
 	if not net.dedicated:
 		me.camera.make_current()
@@ -113,6 +200,7 @@ func setup(session, floor_index: int, carried: Dictionary) -> bool:
 func drop(id: int) -> void:
 	if not actors.has(id): return
 	var old = actors[id]
+	if old.station: old.station.release(old)
 	actors.erase(id)
 	lamps.erase(id)
 	controls.erase(id)
@@ -126,6 +214,7 @@ func drop(id: int) -> void:
 		if "player" in level: level.player = next
 	old.get_parent().remove_child(old)
 	old.queue_free()
+	restock()
 
 func should_trip() -> bool:
 	var outside := false
@@ -151,22 +240,34 @@ func step_actor(id: int, delta: float) -> void:
 	var actor = actors[id]
 	var axis := Vector2.ZERO
 	var flags := 0
-	if controls.has(id) and Time.get_ticks_msec()-controls[id][3]<350:
+	if not actor.station and controls.has(id) and Time.get_ticks_msec()-controls[id][3]<350:
 		var cmd: Array = controls[id]
 		axis = cmd[0]
 		aim(actor,cmd[1])
 		flags = cmd[2]
 	var buttons: Dictionary = presses.get(id,{})
 	actor.simulate(delta,axis,bool(flags & 1),bool(flags & 2),buttons.has(0))
+	if actor.station:
+		if buttons.has(1) or buttons.has(0):
+			var exit_view := buttons.has(1)
+			if exit_view: actor.station.release(actor)
+			else: actor.station.cycle(actor)
+			net.broadcast("view",[id,exit_view])
+		presses.erase(id)
+		return
 	if buttons.has(1):
 		aim(actor,buttons[1])
 		var action = actor.aimed_action()
 		if action:
 			var path: NodePath = level.get_path_to(action)
 			# Clients never supply target paths, item IDs, positions or outcomes.
+			if action.get("kind")!=4 and index>0 and not action.get_parent().get_parent().is_in_group("office_door") and not action.has_meta("viewer"):
+				used.append(path)
 			action.interact(actor)
 			if actor.equipment.current and not lamps.has(id): lamps[id] = false
-			net.broadcast("use",[id,path])
+			if action.has_meta("viewer"):
+				if actor.station: net.broadcast("seated",[id,actor.station.view_id(actor)])
+			else: net.broadcast("use",[id,path])
 			net.log_event("Peer %d used %s" % [id,path])
 	if buttons.has(2) and lamps.has(id):
 		lamps[id] = not lamps[id]
@@ -175,7 +276,7 @@ func step_actor(id: int, delta: float) -> void:
 	presses.erase(id)
 
 func step_cabin(delta: float) -> void:
-	if lift.locked: return
+	if lift.locked or loaded.size()!=actors.size(): return
 	var all_inside := true
 	for actor in actors.values():
 		var p: Vector3 = lift.to_local(actor.global_position)
@@ -222,7 +323,8 @@ func _physics_process(delta: float) -> void:
 		net.log_event("Simulation running on floor %d" % index)
 		net.broadcast("go",[])
 	if not travelling:
-		for id in actors: step_actor(id,delta)
+		for id in actors:
+			if loaded.has(id): step_actor(id,delta)
 		step_cabin(delta)
 	if tick%3==0:
 		var states := []
@@ -246,6 +348,13 @@ func apply(kind: String, data: Array) -> void:
 		"go":
 			running = true
 			status.text = ""
+		"seated":
+			if actors.has(data[0]): level.resume_view(actors[data[0]],data[1])
+		"view":
+			if actors.has(data[0]) and actors[data[0]].station:
+				var actor = actors[data[0]]
+				if data[1]: actor.station.release(actor)
+				else: actor.station.cycle(actor)
 		"use":
 			var action = level.get_node_or_null(data[1])
 			if action and actors.has(data[0]):
@@ -260,6 +369,7 @@ func apply(kind: String, data: Array) -> void:
 			get_node("/root/FloorTransition").fade(1,.8)
 		"end":
 			over = true
+			if me.station: me.station.release(me)
 			me.set_process_input(false)
 			me.get_node("HUD").hide()
 			if level.has_node("Display"): level.get_node("Display").hide()
@@ -268,7 +378,7 @@ func apply(kind: String, data: Array) -> void:
 			status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			status.add_theme_font_size_override("font_size",22)
 			get_node("/root/FloorTransition").fade(1,.46)
-			status.text = ("ASCEND     /     03     •     FLOOR CLEARED\nContainment lifted. The team escaped.\n" if data[0] else "SIGNAL LOST") + "     [R] Vote to restart     [F10] Disconnect"
+			status.text = ("ASCEND     /     05     •     FLOOR CLEARED\nEmergency lift restored. End of current campaign.\n" if data[0] else "SIGNAL LOST") + "     [R] Vote to restart     [F10] Disconnect"
 
 func receive(data: Array) -> void:
 	for row in data[0]: targets[row[0]] = row
@@ -334,7 +444,7 @@ func render_players(delta: float) -> void:
 	me.report_position()
 	me.update_camera(delta)
 	var captured := Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
-	me.update_interaction(running and captured and not travelling)
+	me.update_interaction(not me.station and running and captured and not travelling)
 	if not running: return
 	status.text = "" if captured else "[F10] Disconnect     Click to resume"
 	if travelling: return

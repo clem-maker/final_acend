@@ -77,7 +77,7 @@ func _input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif not station and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.screen_relative.x * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x - event.screen_relative.y * mouse_sensitivity,
 				deg_to_rad(-89.0), deg_to_rad(89.0))
@@ -85,9 +85,15 @@ func _input(event: InputEvent) -> void:
 
 var terrain_speed := 1.0
 var peer_id := 0
+var station: Node
+var concealed := false
 
 func _physics_process(delta: float) -> void:
 	if peer_id: return
+	if station:
+		if Input.is_action_just_pressed("interact"): station.release(self)
+		elif Input.is_action_just_pressed("jump"): station.cycle(self)
+		return
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var axis := Input.get_vector("left","right","up","down") if captured else Vector2.ZERO
 	simulate(delta,axis,captured and Input.is_action_pressed("crouch"),Input.is_action_pressed("sprint"),captured and Input.is_action_just_pressed("jump"))
@@ -97,6 +103,10 @@ func _physics_process(delta: float) -> void:
 
 
 func simulate(delta: float, input: Vector2, duck: bool, sprint: bool, jump: bool) -> void:
+	if station:
+		velocity = Vector3.ZERO
+		is_sprinting = false
+		return
 	update_stance(delta,duck)
 	if not is_on_floor():
 		velocity += get_gravity() * delta

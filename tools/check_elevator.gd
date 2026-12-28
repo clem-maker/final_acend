@@ -157,4 +157,7 @@ func run() -> void:
 	for voice in root.find_children("*","AudioStreamPlayer",true,false): voice.stop()
 	await frames(180)
 	print("Intro to Main failures: ", failures)
+	unload_current_scene()
+	var limit := Time.get_ticks_msec()+500
+	while Time.get_ticks_msec()<limit: await process_frame
 	quit(failures)

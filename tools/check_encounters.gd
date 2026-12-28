@@ -15,7 +15,7 @@ func verify(ok: bool, what: String):
 		push_error(what)
 
 func run():
-	for index in [2,3]:
+	for index in [2,3,4,5]:
 		change_scene_to_file(root.get_node("Coop").FLOORS[index])
 		await scene_changed
 		await wait_frames(8)
@@ -31,7 +31,24 @@ func run():
 		h.active = true
 		h.show()
 		h.enter(h.State.PATROL)
-		verify(h.anim.has_animation(h.run) and h.anim.has_animation(h.bite),"Hunter rig")
+		if index==4:
+			verify(h.model.resource_path.ends_with("alien2low_poly.glb"),"Creature")
+			h.position=floor_node.vents[0]
+			h.duct_delay=-1.
+			await wait_frames(4)
+			verify(h.transit>0 and not h.visible,"Vent travel")
+			await wait_frames(199)
+			verify(h.visible and h.transit<=0,"Vent exit")
+			var booth = floor_node.booths.Locker0
+			booth.action.interact(actor)
+			booth.action.interact(actor)
+			verify(actor.concealed and not booth.action.can_interact(actor) and not h.clear_view(actor),"Hidden and occupied")
+			floor_node.release(actor)
+			verify(root.get_camera_3d()==actor.camera and not actor.station and not actor.concealed,"Return from locker")
+			actor.position = Vector3(0,-.18,10)
+			h.position = Vector3(0,0,4)
+		else:
+			verify(h.anim.has_animation(h.run) and h.anim.has_animation(h.bite),"Hunter rig")
 		actor.velocity = Vector3(6,0,0)
 		verify(h.can_hear(actor,11),"Sprint audible")
 		actor.velocity.x = 4
@@ -65,6 +82,7 @@ func run():
 			verify(actor.terrain_speed<1,"Trail hazard")
 		h.position = Vector3(0,0,4)
 		actor.position = Vector3(0,-.18,4.78)
+		h.enter(h.State.CHASE)
 		await wait_frames(94)
 		verify(floor_node.finished and floor_node.get_node("Display/Result").visible,"Capture")
 		var ev := InputEventKey.new()
@@ -74,5 +92,20 @@ func run():
 		await wait_frames(142)
 		verify(current_scene!=floor_node and current_scene.collected.is_empty() and not current_scene.finished and current_scene.lift.locked,"Checkpoint reset")
 		verify(get_nodes_in_group("local_player").size()==1,"Single player")
+	change_scene_to_file(root.get_node("Coop").FLOORS[5])
+	await scene_changed
+	var machinery = current_scene
+	machinery.power = true
+	machinery.flow = 1
+	machinery.operate(machinery.player,"Bypass")
+	verify(machinery.flow==0 and not machinery.routed,"Wrong valve resets pressure")
+	machinery.cycle_time=4.9
+	machinery.player.position=Vector3(-4,-.17,6)
+	await wait_frames(15)
+	verify(machinery.finished and not machinery.cleared,"Steam discharge")
+	await wait_frames(50)
+	unload_current_scene()
+	var until := Time.get_ticks_msec()+500
+	while Time.get_ticks_msec()<until: await process_frame
 	print("Failures ",failures)
 	quit(failures)

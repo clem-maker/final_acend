@@ -141,9 +141,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_R:
 		$Display/Result.hide()
 		player.inventory.assign(checkpoint)
-		if not had_light:
-			player.equipment.current = null
-		else:
+		if had_light:
 			player.equipment.current.get_node("Beam").powered = light_on
 		lift.destination = scene_file_path
 		lift.destination_spawn = NodePath("Elevator/Arrival")

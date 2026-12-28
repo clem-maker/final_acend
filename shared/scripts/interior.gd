@@ -59,6 +59,13 @@ func block(at: Vector3, size: Vector3, color: String, solid := false, angle := 0
 	obj.rotation.y = angle
 	if not solid: obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	art.add_child(obj)
+	if solid and size.y>=2.4 and maxf(size.x,size.z)>3. and minf(size.x,size.z)>.1:
+		var cover := OccluderInstance3D.new()
+		var bounds := BoxOccluder3D.new()
+		bounds.size = size-Vector3.ONE*.065
+		cover.occluder = bounds
+		cover.transform = obj.transform
+		art.add_child(cover)
 
 func obstacle(at: Vector3, size: Vector3, angle := 0.0):
 	var body := StaticBody3D.new()
@@ -77,6 +84,7 @@ func prop(key: String, at: Vector3, size: Vector3, angle := 0.0, solid := true):
 	if server: return
 	if not prefabs.has(key):
 		var path := "res://levels/ASCEND_Level_01/models/industrial/glb/"+key+".glb"
+		if key.contains("://"): path = key
 		if key.begins_with("surgery_"): path = "res://levels/ASCEND_Level_02/models/surgery/surgery_prop_"+key.substr(8)+"_01.glb"
 		if key=="lock": path = "res://levels/ASCEND_Level_02/items/keypad/scene.gltf"
 		if key.begins_with("kit/"): path = "res://levels/ASCEND_Level_03/models/"+key+".gltf"
@@ -99,6 +107,8 @@ func prop(key: String, at: Vector3, size: Vector3, angle := 0.0, solid := true):
 		bounds = bounds.merge(b) if bounds.has_surface() else b
 	var factor := size/bounds.size.max(Vector3.ONE*.001)
 	model.transform = Transform3D(Basis.from_scale(factor),Vector3.UP*.5*size.y-factor*bounds.get_center())*model.transform
+
+	return slot
 
 func lettering(at: Vector3, words: String, angle := 0.0, scale_mm := 3.0, color := "d9ebe7"):
 	if server: return null
@@ -223,7 +233,7 @@ func bake():
 	mesh.cell_height = .1
 	mesh.agent_height = 1.9
 	mesh.agent_radius = .5
-	mesh.agent_max_climb = .1
+	mesh.agent_max_climb = .2 if has_method("ramp") else .1
 	mesh.region_min_size = 1
 	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map,mesh.cell_size)
 	NavigationServer3D.map_set_cell_height(get_world_3d().navigation_map,mesh.cell_height)
@@ -233,6 +243,9 @@ func bake():
 		var b := BoxMesh.new()
 		b.size = body.get_child(0).shape.size
 		var local: Transform3D = body.transform
+		if body.has_meta("tier"):
+			data.add_faces(b.get_faces(),local)
+			continue
 		if local.origin.y-b.size.y*.5>2: continue
 		if local.origin.y>.01:
 			var top := local.origin.y+b.size.y*.5

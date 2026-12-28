@@ -1,7 +1,7 @@
 extends CharacterBody3D
 signal caught
 enum State { IDLE, PATROL, INVESTIGATE, CHASE, SEARCH, ATTACK, RETURN }
-@export_file("*.glb","*.tscn") var appearance := ""
+@export_file("*.glb","*.tscn","*.gltf") var appearance := ""
 @export var model: PackedScene
 @export var idle := "Zombie|ZombieIdle"
 @export var walk := "Zombie|ZombieWalk"
@@ -72,6 +72,7 @@ func enter(next: State, duration := 0.0) -> void:
 		goal = patrol_point()
 
 func clear_view(actor: CharacterBody3D) -> bool:
+	if actor.concealed: return false
 	var ray := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*1.52,actor.camera.global_position)
 	# Co-op capsules share layer 2 and can overlap. Test world occlusion,
 	# otherwise two players can obscure each other's eyes at the same spot.
@@ -81,11 +82,11 @@ func clear_view(actor: CharacterBody3D) -> bool:
 
 func can_see(actor: CharacterBody3D, diff: Vector3) -> bool:
 	var facing := global_basis.z.dot(diff.normalized()) > cos(deg_to_rad(view_degrees*.5))
-	return diff.length()<sight and (facing or diff.length()<2.1) and clear_view(actor)
+	return diff.length()<sight*(1.0-.45*actor.crouch_amount) and (facing or diff.length()<2.1) and clear_view(actor)
 
 func can_hear(actor: CharacterBody3D, distance: float) -> bool:
 	var noise := actor.velocity.length()
-	return actor.crouch_amount < .2 and noise>2 and distance<hearing*(1.55 if noise>5 else .65)
+	return not actor.concealed and actor.crouch_amount < .2 and noise>2 and distance<hearing*(1.55 if noise>5 else .65)
 
 func select_target(actors: Dictionary) -> void:
 	# A teammate behind the hunter must not mask a visible player ahead.
@@ -124,7 +125,7 @@ func _physics_process(delta: float) -> void:
 		enter(State.PATROL)
 	var diff := player.global_position-global_position
 	diff.y = 0
-	var distance := diff.length()
+	var distance := player.global_position.distance_to(global_position)
 	var seen := can_see(player,diff)
 	var heard := can_hear(player,distance)
 	if state == State.ATTACK:

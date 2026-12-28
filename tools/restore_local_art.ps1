@@ -30,4 +30,28 @@ if (!(Test-Path -LiteralPath $slime)) {
     [void][IO.Directory]::CreateDirectory($localArt)
     [IO.File]::Copy($source, $slime, $false)
 }
+
+# Local source art for the quarantine and machine encounters.
+foreach ($asset in @(
+    @('alien2low_poly.glb','monsters/local'),
+    @('Security Camera by J-Toastie - a6J7IDufQP.glb','models/local')
+)) {
+    $target = Join-Path $levels "ASCEND_Level_04/$($asset[1])/$($asset[0])"
+    if (Test-Path -LiteralPath $target) { continue }
+    [void][IO.Directory]::CreateDirectory((Split-Path -Parent $target))
+    Copy-Item -LiteralPath (Join-Path $Downloads "ASCEND_Level_04/$($asset[0])") -Destination $target
+}
+$george = Join-Path $levels 'ASCEND_Level_05/monsters/local/George.gltf'
+if (!(Test-Path -LiteralPath $george)) {
+    $sourceZip = Join-Path $Downloads 'ASCEND_Level_05/glTF-20261228T141947Z-1-001.zip'
+    $pack = [IO.Compression.ZipFile]::OpenRead($sourceZip)
+    try {
+        $items = @($pack.Entries | Where-Object { $_.FullName -like '*/George.gltf' })
+        if ($items.Count -ne 1) { throw "Expected one copy of George.gltf in $sourceZip" }
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $george))
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($items[0], $george, $false)
+    } finally {
+        $pack.Dispose()
+    }
+}
 Write-Output 'Local art ready. Open Godot and let imports finish.'

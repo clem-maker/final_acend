@@ -166,8 +166,20 @@ influence = 1.0
 [node name="Head" parent="Player" index="2" unique_id=650277317]
 transform = Transform3D(1, 0, 0, 0, 0.9944926, -0.10480717, 0, 0.10480717, 0.9944926, 0, 1.84, -0.195)
 
+[node name="Torch0" type="Marker3D" parent="."]
+position = Vector3(0.85,0.042,62.55)
+
+[node name="Torch1" type="Marker3D" parent="."]
+position = Vector3(0.61,0.042,62.55)
+
+[node name="Torch2" type="Marker3D" parent="."]
+position = Vector3(1.09,0.042,62.55)
+
+[node name="Torch3" type="Marker3D" parent="."]
+position = Vector3(0.37,0.042,62.55)
+
 [node name="FlashlightPickup" parent="." unique_id=766476247 instance=ExtResource("6")]
-transform = Transform3D(-0.48748204, 0.069776155, 0.87034047, 0, 0.99680173, -0.07991469, -0.873133, -0.038956977, -0.48592293, 0.85, 0.034, 62.55)
+position = Vector3(0.85,0.042,62.55)
 
 [editable path="Player"]
 [editable path="Player/rigged_charakter"]

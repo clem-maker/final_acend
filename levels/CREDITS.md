@@ -25,9 +25,17 @@ Retain the existing Intro and office notices, including the license in the indus
 
 ## Client source setup after a fresh clone
 
-The current development machine has the models installed. Each developer rebuilding a client needs their own licensed downloads. With Godot closed, run `./tools/restore_local_art.ps1` from PowerShell in the project root. It reads only the two local downloads below and skips existing files. Reopen Godot and wait for import before running or exporting. No source downloads are needed by players using the packaged client or by the Pi.
+The current development machine has the models installed. Each developer rebuilding a client needs their own licensed downloads. With Godot closed, run `./tools/restore_local_art.ps1` from PowerShell in the project root. It reads the original local downloads and skips existing files. Reopen Godot and wait for import before running or exporting. No source downloads are needed by players using the packaged client or by the Pi.
 
 * From `Downloads/ASCEND_Level_02/psx-location-surgery-lite-lite.zip`, copy the six `surgery_prop_*_01.glb` files for bed, lamp, mayo, optable, scrubsink and tray from `surgery-lite/Props/GLB/` to `levels/ASCEND_Level_02/models/surgery/`.
 * Copy `Downloads/ASCEND_Level_03/Slime Enemy by Quaternius - eSLKTsbl7F.glb` as `levels/ASCEND_Level_03/monsters/local/Slime.glb`.
 
-Both destination folders and their generated import metadata are ignored by Git.
+The local art folders and their generated import metadata are ignored by Git.
+
+## Quarantine, Machine Sector and shared dressing
+
+- Tevy (https://tevy.dev), CC0 1.0 as credited in each GLB. The locker bank, louvred wall vent and sci-fi corridor door use the original meshes and textures decoded from Meshopt, quantized attributes and Basis Universal into standard glTF.
+- Quarantine alien supplied with the project, from ASCEND_Level_04/alien2low_poly.glb. Static model with runtime surface and movement effects. Security Camera by J-Toastie, supplied as Security Camera by J-Toastie - a6J7IDufQP.glb.
+- Animated Mech Pack, George, supplied in ASCEND_Level_05/glTF-20261228T141947Z-1-001.zip. Includes the original rig, texture and clips. Run tools/restore_local_art.ps1 after checkout with the same local downloads available. Neither the alien nor the camera nor George is redistributed as a source file by Git. Retain the original permission records for all local art before public distribution.
+- Metal025, Concrete043D and SurfaceImperfections018 from the supplied 2K JPG packages. Modular pipes, electrical cables, overhead crane, portable generator, power box, barrel, cardboard box and trash bag from the supplied 2K glTF packages. Original download archives remain intact.
+- The supplied PSX Industrial Props CC0 library is already present in the office directory. Its license applies to reused models on all floors.

@@ -28,5 +28,10 @@ void fragment(){
 	float fade = (1.-smoothstep(.0,1.15,world.y)) + .16;
 	ALBEDO *= 1.-.56*damp*fade;
 	ROUGHNESS = mix(ROUGHNESS,.14,damp*clamp(fade,0.,1.));
+	float leak=texture(grain,plane*vec2(.17,.032)+texture(skin,plane*.082).gb*.05).r;
+	float edge=face.y>.5?0.:1.-smoothstep(.0,.32,abs(world.y-1.31));
+	float dirt=smoothstep(.43,.88,leak*(.75+patch))*(.36+.44*edge);
+	ALBEDO *= mix(vec3(1.),vec3(.39,.29,.21),dirt);
+	ROUGHNESS = mix(ROUGHNESS,.35,dirt);
 	SPECULAR = .38;
 }

@@ -160,6 +160,8 @@ func end(success: bool):
 	if finished: return
 	finished = true
 	hunter.active = false
+	for actor in crew():
+		if actor.station: actor.station.release(actor)
 	if coop_round:
 		coop_round.finish(success)
 		return
@@ -170,7 +172,7 @@ func end(success: bool):
 	player.get_node("HUD").hide()
 	if not success: await manager.fade(1,.46)
 	$Display.layer = 125
-	$Display/Result.text = ("ASCEND    /    03\nContainment lifted. The team escaped." if success else "SIGNAL LOST")+"\n\n[ R ]    Restart at elevator"
+	$Display/Result.text = ("ASCEND    /    05\nEmergency lift restored. End of current campaign." if success else "SIGNAL LOST")+"\n\n[ R ]    Restart at elevator"
 	$Display/Result.show()
 
 func _input(event: InputEvent):
@@ -179,7 +181,6 @@ func _input(event: InputEvent):
 		$Display/Result.hide()
 		player.inventory.assign(checkpoint)
 		if had_light: player.equipment.current.get_node("Beam").powered = light_on
-		else: player.equipment.current = null
 		lift.destination = scene_file_path
 		lift.destination_spawn = NodePath("ArrivalLift/Arrival")
 		manager.travel(lift,player)

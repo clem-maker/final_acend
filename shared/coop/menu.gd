@@ -97,6 +97,7 @@ func refresh() -> void:
 		else: button("Cancel",net.leave)
 		return
 	if net.party.is_empty():
+		if net.ticket: button("Resume session",func(): net.resume_round.rpc_id(1,net.ticket))
 		line("PLAYER NAME")
 		panel.add_child(nick)
 		button("Create Private Lobby",func(): net.reserve.rpc_id(1,nick.text,"",true))

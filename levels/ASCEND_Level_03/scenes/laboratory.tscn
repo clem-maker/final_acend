@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://shared/scripts/atmosphere.gd" id="detail"]
 [ext_resource type="Script" path="res://levels/ASCEND_Level_03/scripts/laboratory.gd" id="logic"]
 [ext_resource type="PackedScene" path="res://shared/scenes/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://shared/scenes/elevator.tscn" id="lift"]
@@ -43,7 +44,7 @@ floor_label = "03"
 
 [node name="Elevator" parent="." instance=ExtResource("lift")]
 position = Vector3(0,0,-24)
-destination = ""
+destination = "res://levels/ASCEND_Level_04/scenes/quarantine.tscn"
 destination_spawn = NodePath("ArrivalLift/Arrival")
 floor_label = "03"
 
@@ -76,3 +77,10 @@ anchor_bottom = 1.0
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
+
+[node name="Patina" type="Node3D" parent="."]
+script = ExtResource("detail")
+floor_id = 3
+
+[node name="Structure" type="NavigationRegion3D" parent="Patina"]
+[node name="Visuals" type="Node3D" parent="Patina"]

@@ -1,7 +1,7 @@
 extends Node
 ## One reserved party per process. Only this autoload exposes RPCs.
 signal changed
-const FLOORS = ["res://levels/ASCEND_Intro/scenes/intro.tscn", "res://levels/ASCEND_Level_01/scenes/main.tscn", "res://levels/ASCEND_Level_02/scenes/hospital.tscn", "res://levels/ASCEND_Level_03/scenes/laboratory.tscn"]
+const FLOORS = ["res://levels/ASCEND_Intro/scenes/intro.tscn", "res://levels/ASCEND_Level_01/scenes/main.tscn", "res://levels/ASCEND_Level_02/scenes/hospital.tscn", "res://levels/ASCEND_Level_03/scenes/laboratory.tscn", "res://levels/ASCEND_Level_04/scenes/quarantine.tscn", "res://levels/ASCEND_Level_05/scenes/machine.tscn"]
 var dedicated := OS.has_feature("dedicated_server") or OS.get_cmdline_user_args().has("--server")
 var connected := false
 var pending := false
@@ -17,6 +17,64 @@ var stats_at := 0
 var host_id := 0
 var checkpoint := {}
 var restarts := {}
+var tickets := {}
+var absent := {}
+var ticket := ""
+var last_address := ""
+
+# One-use in-memory credentials are private to the original connection.
+@rpc("authority","reliable")
+func grant(value: String):
+	ticket = value
+
+func grant_ticket(id: int):
+	tickets[id] = Crypto.new().generate_random_bytes(24).hex_encode()
+	grant.rpc_id(id,tickets[id])
+
+@rpc("any_peer","reliable")
+func resume_round(key: String):
+	var id := multiplayer.get_remote_sender_id()
+	if not allowed(id,"resume",900) or party.has(id): return
+	if not world or not absent.has(key) or world.travelling or world.over or party.size()>=capacity:
+		notice.rpc_id(id,"No reserved place on this floor")
+		return
+	var saved: Array = absent[key]
+	absent.erase(key)
+	party[id] = saved[0]
+	var state: Array = saved[1]
+	if saved[2]!=epoch:
+		state[0] = world.actors.values()[0].global_transform
+		if saved[3]!=null and saved[4]==world.index: state[1] = saved[3]
+	if saved[4]!=world.index: saved[3] = state[1]
+	if saved[3]!=null: checkpoint[id] = saved[3]
+	timeout[id] = Time.get_ticks_msec()+60000
+	grant_ticket(id)
+	world.add_returning(id,state)
+	publish()
+	for peer in party:
+		if peer!=id: returned.rpc_id(peer,epoch,id,state)
+	load_floor.rpc_id(id,world.index,epoch,world.lamps)
+	var views := {}
+	for peer in world.actors:
+		var a = world.actors[peer]
+		if a.station: views[peer] = a.station.view_id(a)
+	catch_up.rpc_id(id,epoch,world.used,world.supply_ids(),views,world.running)
+	log_event("Resumed peer %d" % id)
+
+@rpc("authority","reliable")
+func returned(serial: int,id: int,state: Array):
+	if world and epoch==serial and not world.actors.has(id): world.add_returning(id,state)
+
+@rpc("authority","reliable")
+func catch_up(serial: int,paths: Array,ids: Array,views: Dictionary,live: bool):
+	if not world or serial!=epoch: return
+	world.restock(ids)
+	for path in paths:
+		var a = world.level.get_node_or_null(path)
+		if a: a.interact(world.me)
+	for peer in views: world.level.resume_view(world.actors[peer],views[peer])
+	if live: world.apply("go",[])
+
 
 func _ready() -> void:
 	multiplayer.server_relay = false
@@ -82,7 +140,7 @@ func verify_server() -> void:
 				ok = false
 			if i>=2:
 				var sector = world.level
-				if not sector.has_method("sample") or not sector.get_node("Hunter").has_method("wake") or not sector.space.navigation_mesh or not sector.lift.locked or sector.gates.size()!=10:
+				if not sector.has_method("sample") or not sector.get_node("Hunter").has_method("wake") or not sector.space.navigation_mesh or not sector.lift.locked or sector.gates.size()!=[0,0,10,10,6,3][i]:
 					push_error("Missing floor systems in " + FLOORS[i])
 					ok = false
 			log_event("Checked " + FLOORS[i])
@@ -144,6 +202,9 @@ func dial(address: String, port: int) -> void:
 	if address.is_empty() or port < 1 or port > 65535:
 		note("Enter a server address and valid port")
 		return
+	var endpoint := address+":"+str(port)
+	if last_address!=endpoint: ticket = ""
+	last_address = endpoint
 	var peer := ENetMultiplayerPeer.new()
 	if peer.create_client(address,port) != OK:
 		note("Check server address")
@@ -176,11 +237,18 @@ func depart(id: int) -> void:
 	log_event("Disconnected peer %d" % id)
 	timeout.erase(id)
 	limits.erase(id)
-	if not party.erase(id): return
+	if not party.has(id): return
+	if world and tickets.has(id):
+		var actor = world.actors[id]
+		if actor.station: actor.station.release(actor)
+		absent[tickets[id]] = [party[id],[actor.global_transform,world.lamps.get(id)],epoch,checkpoint.get(id),world.index]
+	tickets.erase(id)
+	party.erase(id)
 	checkpoint.erase(id)
 	restarts.erase(id)
 	if party.is_empty():
 		code = ""
+		absent.clear()
 		clear_world()
 		multiplayer.multiplayer_peer.refuse_new_connections = false
 		return
@@ -240,6 +308,7 @@ func reserve(nick: String, pin: String, create: bool) -> void:
 		return
 	if create: code = Crypto.new().generate_random_bytes(5).hex_encode().to_upper()
 	party[id] = [nick,false]
+	grant_ticket(id)
 	timeout.erase(id)
 	log_event("Admitted peer %d" % id)
 	publish()
@@ -260,13 +329,15 @@ func lobby(cmd: String) -> void:
 		party[id][1] = not party[id][1]
 		publish()
 	elif cmd=="start" and id==host_id and party.values().all(func(row): return row[1]):
-		multiplayer.multiplayer_peer.refuse_new_connections = true
 		begin(0)
 
 func begin(index: int, retry := false) -> void:
 	if not dedicated or party.is_empty() or index<0 or index>=FLOORS.size(): return
 	if not retry:
 		checkpoint = world.lamps.duplicate() if world else {}
+	elif world:
+		# Keep newly issued lamps even when objectives roll back.
+		checkpoint.merge(world.lamps,false)
 	restarts.clear()
 	epoch += 1
 	log_event("Loading floor %d epoch %d" % [index,epoch])

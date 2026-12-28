@@ -100,4 +100,7 @@ func run():
 	check(current_scene.scene_file_path.ends_with("/hospital.tscn"), "arrived on 02")
 	check(get_nodes_in_group("local_player").size()==1,"single player")
 	print("Arrived at ",current_scene.name,". Failures ",errors)
+	unload_current_scene()
+	var limit := Time.get_ticks_msec()+500
+	while Time.get_ticks_msec()<limit: await process_frame
 	quit(errors)

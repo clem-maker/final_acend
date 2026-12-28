@@ -1,0 +1,30 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://shared/scripts/pursuer.gd" id="1"]
+[sub_resource type="CapsuleShape3D" id="capsule"]
+height = 1.88
+radius = 0.31
+[node name="Hunter" type="CharacterBody3D" groups=["office_actor"]]
+script = ExtResource("1")
+appearance = "res://levels/ASCEND_Level_05/monsters/local/George.gltf"
+idle = "Idle"
+walk = "Walk"
+run = "Run"
+bite = "Punch"
+walk_speed = 1.54
+chase_speed = 4.1
+grace = 19
+sight = 15
+hearing = 14
+reach = 1.28
+mechanical = true
+route = PackedVector2Array(16,-6, 16,13, 10,17, 10,-17, 0,-17, -15,-17, -15,0, -6,0, 0,17, 16,17)
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("capsule")
+position = Vector3(0,0.94,0)
+[node name="VisualSlot" type="Node3D" parent="."]
+scale = Vector3(0.33,0.33,0.33)
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.38
+target_desired_distance = 0.42
+radius = 0.32
+path_height_offset = 0.1

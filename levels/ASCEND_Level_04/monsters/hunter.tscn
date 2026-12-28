@@ -1,0 +1,32 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://shared/scripts/pursuer.gd" id="1"]
+[sub_resource type="CapsuleShape3D" id="capsule"]
+height = 1.88
+radius = 0.31
+[node name="Hunter" type="CharacterBody3D" groups=["office_actor"]]
+script = ExtResource("1")
+appearance = "res://levels/ASCEND_Level_04/monsters/local/alien2low_poly.glb"
+idle = "Idle"
+walk = "Walk"
+run = "Run"
+bite = "Punch"
+walk_speed = 1.6
+chase_speed = 4.3
+grace = 17
+sight = 12
+hearing = 12
+reach = 1.28
+mechanical = false
+route = PackedVector2Array(-12,-16, -12,0, -12,14, 0,14, 0,0, 12,0, 12,-16, 0,-16)
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("capsule")
+position = Vector3(0,0.94,0)
+[node name="VisualSlot" type="Node3D" parent="."]
+scale = Vector3(0.94,0.94,0.94)
+position = Vector3(0,0.09,0)
+rotation = Vector3(0,1.5708,0)
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.38
+target_desired_distance = 0.42
+radius = 0.32
+path_height_offset = 0.1

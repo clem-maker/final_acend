@@ -13,3 +13,8 @@
 # Local-only clinical pack and slime model (packaged builds only)
 /levels/ASCEND_Level_02/models/surgery/
 /levels/ASCEND_Level_03/monsters/local/
+
+/levels/ASCEND_Level_04/monsters/local/
+
+/levels/ASCEND_Level_05/monsters/local/
+/levels/ASCEND_Level_04/models/local/
