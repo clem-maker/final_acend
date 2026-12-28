@@ -40,6 +40,9 @@ func _ready() -> void:
 func check_dependencies() -> bool:
 	var ok := true
 	for path in FLOORS + [
+		"res://shared/assets/meshes/player_head.res",
+		"res://levels/ASCEND_Level_01/models/office/Office Cubicle/ComputerSetup/textures/Mat_ComputerSetup_BaseColor.png",
+		"res://levels/ASCEND_Level_01/models/office/Office Cubicle/DeskSetup/textures/Mat_DeskSetup_BaseColor.png",
 		"res://levels/ASCEND_Level_02/scripts/hospital.gd",
 		"res://levels/ASCEND_Level_03/scripts/laboratory.gd",
 		"res://levels/ASCEND_Level_03/scripts/slime.gd",

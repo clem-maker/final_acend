@@ -242,3 +242,13 @@ func wait_floor(i):
 	print("Floor ",i," players ",room.actors.size()," cameras ",root.find_children("*","Camera3D",true,false).size()," captured ",Input.mouse_mode)
 	assert(root.get_camera_3d()==p.camera and get_nodes_in_group("local_player").size()==1)
 	assert(root.find_children("*","Camera3D",true,false).size()==1)
+	var heads: Array = room.level.find_children("HeadMesh","MeshInstance3D",true,false)
+	assert(heads.size()==room.actors.size())
+	for actor in room.actors.values():
+		var rig: Skeleton3D = actor.get_node("rigged_charakter/Skeleton3D")
+		var face: MeshInstance3D = rig.get_node("HeadBone/HeadMesh")
+		assert(face.is_visible_in_tree() and face.mesh != null)
+		assert(face.get_parent().bone_idx == rig.find_bone("CC_Base_Head"))
+		assert(face.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		assert(((p.camera.cull_mask & face.layers) != 0) == (actor != p))
+		print("Head ",actor.peer_id," local=",actor==p," rendered=",bool(p.camera.cull_mask & face.layers))

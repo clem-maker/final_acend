@@ -15,6 +15,10 @@ func check_player() -> void:
 	var camera: Camera3D = player.get_node("Head/Camera3D")
 	var view := camera.global_transform
 	assert((camera.cull_mask & mesh.layers) != 0)
+	var head: MeshInstance3D = skeleton.get_node("HeadBone/HeadMesh")
+	assert(head.is_visible_in_tree() and head.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	assert((camera.cull_mask & head.layers) == 0)
+	assert(head.get_parent().bone_idx == skeleton.find_bone("CC_Base_Head"))
 	assert(mesh.get_active_material(0).albedo_texture != null)
 	assert(mesh.get_active_material(0).roughness_texture != null)
 	var hip := skeleton.find_bone("CC_Base_Hip")

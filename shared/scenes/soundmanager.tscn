@@ -33,4 +33,3 @@ pitch_scale = 0.9
 bus = &"music"
 
 [connection signal="finished" from="musik_intro" to="." method="_on_musik_finished"]
-[connection signal="finished" from="musik_loadingscreen" to="." method="_on_musik_loadingscreen_finished"]
