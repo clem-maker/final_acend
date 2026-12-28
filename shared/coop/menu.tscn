@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://hwxbl3odog2q"]
 
-[ext_resource type="Script" path="res://shared/coop/menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://c1m0x1m8h7hjv" path="res://shared/coop/menu.gd" id="1"]
 
-[node name="Dispatch" type="Control"]
+[node name="Dispatch" type="Control" unique_id=366616705]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
