@@ -7,7 +7,7 @@ func _initialize() -> void:
 
 
 func check_player() -> void:
-	var player := preload("res://scenes/player.tscn").instantiate()
+	var player := preload("res://shared/scenes/player.tscn").instantiate()
 	root.add_child(player)
 	var animator: AnimationPlayer = player.get_node("AnimationController").animation_player
 	var skeleton: Skeleton3D = player.get_node("rigged_charakter/Skeleton3D")

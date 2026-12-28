@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://cuaop8pdtmigg"]
+
+[ext_resource type="Script" uid="uid://btgabc5eutw3g" path="res://shared/scripts/lift.gd" id="1"]
+[ext_resource type="PackedScene" path="res://shared/scenes/elevator_call.tscn" id="2"]
+[ext_resource type="Script" uid="uid://d4e7uy7v2scoy" path="res://shared/scripts/cabin.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="leaf"]
+size = Vector3(1.39, 2.8, 0.075)
+
+[node name="Elevator" type="Node3D" unique_id=2092597368]
+script = ExtResource("1")
+destination = "res://levels/ASCEND_Level_01/scenes/main.tscn"
+
+[node name="Left" type="AnimatableBody3D" parent="." unique_id=2015825653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.695, 1.4, -0.4)
+sync_to_physics = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Left" unique_id=358319005]
+shape = SubResource("leaf")
+
+[node name="Right" type="AnimatableBody3D" parent="." unique_id=1394342020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.695, 1.4, -0.4)
+sync_to_physics = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Right" unique_id=121684386]
+shape = SubResource("leaf")
+
+[node name="Cabin" type="StaticBody3D" parent="." unique_id=1331418888]
+script = ExtResource("3")
+
+[node name="ElevatorCall" parent="." unique_id=969231840 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, 1.33, 0.031)
+
+[node name="Arrival" type="Marker3D" parent="." unique_id=2137745067]
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 0, -0.18, -2.64)
+
+[node name="Motor" type="AudioStreamPlayer3D" parent="." unique_id=302807796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, -0.4)
+
+[node name="Indicator" type="Label3D" parent="." unique_id=502328356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.974, 0.024)
+pixel_size = 0.002
+modulate = Color(1, 0.22, 0.05, 1)
+text = "▲   G"
+font_size = 82
+outline_size = 0
+
+[node name="Downlight" type="OmniLight3D" parent="." unique_id=2020857367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.53, -1.77)
+light_color = Color(0.75, 0.88, 1, 1)
+light_energy = 1.3
+shadow_enabled = true
+omni_range = 4.5

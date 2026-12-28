@@ -47,7 +47,7 @@ func door(x,s):
 	await wait(42)
 	await walk(x,12.4*s)
 func run():
-	change_scene_to_file("res://scenes/main.tscn")
+	change_scene_to_file("res://levels/ASCEND_Level_01/scenes/main.tscn")
 	await scene_changed
 	m=current_scene
 	p=m.player
@@ -96,18 +96,8 @@ func run():
 	await walk(10.3,0)
 	await wait(80)
 	await walk(13.45,0)
-	await wait(210)
-	print("complete ",m.finished,m.get_node("Display/Result").text,errors)
-	check(m.finished and m.installed.size()==3 and m.lift.state==4,"completion")
-	if not errors:
-		var event=InputEventKey.new()
-		event.keycode=KEY_R
-		event.pressed=true
-		Input.parse_input_event(event)
-		await wait(145)
-		m=current_scene
-		p=m.player
-		check(not m.finished and not m.outage and not m.hunter.active and m.installed.is_empty(),"restart")
-		check(get_nodes_in_group("local_player").size()==1,"single player")
-		print("Restart at ",p.position,". Failures ",errors)
+	await wait(260)
+	check(current_scene.scene_file_path.ends_with("/hospital.tscn"), "arrived on 02")
+	check(get_nodes_in_group("local_player").size()==1,"single player")
+	print("Arrived at ",current_scene.name,". Failures ",errors)
 	quit(errors)

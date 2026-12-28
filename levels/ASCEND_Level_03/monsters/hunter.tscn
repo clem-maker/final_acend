@@ -1,0 +1,29 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://levels/ASCEND_Level_03/scripts/slime.gd" id="1"]
+[sub_resource type="CapsuleShape3D" id="capsule"]
+height = 1.88
+radius = 0.31
+[node name="Hunter" type="CharacterBody3D" groups=["office_actor"]]
+script = ExtResource("1")
+appearance = "res://levels/ASCEND_Level_03/monsters/local/Slime.glb"
+idle = "MonsterArmature|Idle"
+walk = "MonsterArmature|Walk"
+run = "MonsterArmature|Walk"
+bite = "MonsterArmature|Bite_InPlace"
+walk_speed = 1.52
+chase_speed = 3.5
+grace = 14
+sight = 15
+hearing = 9
+reach = 1.16
+route = PackedVector2Array(13,16, 0,16, 0,0, 13,0, 13,16, 0,16, 0,-16, 0,0)
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("capsule")
+position = Vector3(0,0.94,0)
+[node name="VisualSlot" type="Node3D" parent="."]
+scale = Vector3(0.83,0.67,0.95)
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.38
+target_desired_distance = 0.42
+radius = 0.32
+path_height_offset = 0.1

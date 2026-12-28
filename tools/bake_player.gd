@@ -1,7 +1,7 @@
 # Regenerate with Godot 4.8 --headless --script tools/bake_player.gd after FBX import.
 extends SceneTree
 
-const DIR := "res://recources/animations/"
+const DIR := "res://shared/assets/animations/"
 const CLIPS := ["idle", "walk", "run", "walk_back", "strafe_left", "strafe_right", "start_walk", "jump"]
 const CENTER := {
 	"Hips": "Hip", "Spine": "Waist", "Spine1": "Spine01", "Spine2": "Spine02",
@@ -14,7 +14,7 @@ const LIMBS := {
 
 
 func _initialize() -> void:
-	var model := preload("res://recources/meshes/rigged_charakter.fbx").instantiate()
+	var model := preload("res://shared/assets/meshes/rigged_charakter.fbx").instantiate()
 	var target: Skeleton3D = model.get_node("Skeleton3D")
 	var library := AnimationLibrary.new()
 	for clip in CLIPS:

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bi7t5er0cu7f5"
+path="res://.godot/imported/crt_monitor.obj-cb9979b18a044be7e487717d6e3f4831.mesh"
+
+[deps]
+
+files=["res://.godot/imported/crt_monitor.obj-cb9979b18a044be7e487717d6e3f4831.mesh"]
+
+source_file="res://levels/ASCEND_Level_01/models/industrial/obj/crt_monitor.obj"
+dest_files=["res://.godot/imported/crt_monitor.obj-cb9979b18a044be7e487717d6e3f4831.mesh", "res://.godot/imported/crt_monitor.obj-cb9979b18a044be7e487717d6e3f4831.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

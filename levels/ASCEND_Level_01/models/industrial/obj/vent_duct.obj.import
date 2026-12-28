@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cij71o2ljolce"
+path="res://.godot/imported/vent_duct.obj-061d613f2e7ca128cb52298c3b4b7d0c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/vent_duct.obj-061d613f2e7ca128cb52298c3b4b7d0c.mesh"]
+
+source_file="res://levels/ASCEND_Level_01/models/industrial/obj/vent_duct.obj"
+dest_files=["res://.godot/imported/vent_duct.obj-061d613f2e7ca128cb52298c3b4b7d0c.mesh", "res://.godot/imported/vent_duct.obj-061d613f2e7ca128cb52298c3b4b7d0c.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

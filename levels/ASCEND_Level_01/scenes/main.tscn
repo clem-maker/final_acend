@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://do81b2u807ijw"]
+
+[ext_resource type="PackedScene" uid="uid://jh8o4ehtnfke" path="res://shared/scenes/player.tscn" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://c1v8sfippa820" path="res://shared/scenes/fall_zone.tscn" id="3_sugp2"]
+[ext_resource type="PackedScene" uid="uid://cuaop8pdtmigg" path="res://shared/scenes/elevator.tscn" id="4_tefeu"]
+[ext_resource type="PackedScene" path="res://shared/scenes/flashlight_pickup.tscn" id="5_pickup"]
+[ext_resource type="PackedScene" path="res://shared/scenes/equipment_case.tscn" id="6_case"]
+[ext_resource type="Script" path="res://levels/ASCEND_Level_01/scripts/floor.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://levels/ASCEND_Level_01/scenes/layout.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://levels/ASCEND_Level_01/scenes/monster.tscn" id="hunter"]
+
+[sub_resource type="Environment" id="Environment_jyhfs"]
+background_mode = 1
+background_color = Color(0.009,0.014,0.017,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.36,0.47,0.54,1)
+ambient_light_energy = 0.16
+tonemap_mode = 2
+ssao_enabled = true
+ssao_radius = 0.85
+glow_enabled = true
+glow_intensity = 0.45
+fog_enabled = true
+fog_light_color = Color(0.16,0.24,0.28,1)
+fog_density = 0.007
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.003
+volumetric_fog_length = 28.0
+[node name="level_1" type="Node3D" unique_id=1069385212]
+script = ExtResource("logic")
+metadata/_tc_uuid = "1775181212519146509"
+
+[node name="Player" parent="." unique_id=1244505907 instance=ExtResource("1_o5qli")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.24, 0.07, -0.202)
+
+[node name="EquipmentCase" parent="." unique_id=1917803224 instance=ExtResource("6_case")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.25, -1.65)
+
+[node name="FlashlightPickup" parent="." unique_id=1178633699 instance=ExtResource("5_pickup")]
+transform = Transform3D(-0.48748204, 0.069776155, 0.87034047, 0, 0.99680173, -0.07991469, -0.873133, -0.038956977, -0.48592293, 7, 1.112, -1.65)
+
+[node name="Elevator" parent="." unique_id=873541563 instance=ExtResource("4_tefeu")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.6, 0.25, -0.202)
+destination = "res://levels/ASCEND_Level_02/scenes/hospital.tscn"
+destination_spawn = NodePath("ArrivalLift/Arrival")
+starts_open = true
+automatic_close = false
+floor_label = "01"
+
+[node name="fall_zone" parent="." unique_id=1429938621 instance=ExtResource("3_sugp2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=282652845]
+environment = SubResource("Environment_jyhfs")
+
+[node name="Office" parent="." instance=ExtResource("layout")]
+
+[node name="Hunter" parent="." instance=ExtResource("hunter")]
+position = Vector3(-16, 0.26, 16)
+
+[node name="Display" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Objective" type="Label" parent="Display"]
+offset_left = 32
+offset_top = 30
+theme_override_colors/font_color = Color(0.81,0.88,0.86,1)
+theme_override_colors/font_shadow_color = Color(0,0,0,1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 16
+
+[node name="Result" type="Label" parent="Display"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 23
+
+[connection signal="body_entered" from="fall_zone" to="Player" method="_on_fall_zone_body_entered"]

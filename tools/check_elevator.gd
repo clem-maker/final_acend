@@ -52,13 +52,13 @@ func verify_cabin(lift: Node3D, closed: bool) -> void:
 	check(blocked(lift,center,center+Vector3.FORWARD*2), "Missing back wall")
 
 func run() -> void:
-	if change_scene_to_file("res://scenes/loading_screen.tscn") != OK:
+	if change_scene_to_file("res://shared/scenes/loading_screen.tscn") != OK:
 		quit(1)
 		return
 	await scene_changed
-	if current_scene.scene_file_path == "res://scenes/loading_screen.tscn":
+	if current_scene.scene_file_path == "res://shared/scenes/loading_screen.tscn":
 		var deadline := Time.get_ticks_msec() + 20000
-		while not current_scene or current_scene.scene_file_path == "res://scenes/loading_screen.tscn":
+		while not current_scene or current_scene.scene_file_path == "res://shared/scenes/loading_screen.tscn":
 			if Time.get_ticks_msec() > deadline:
 				push_error("Loading screen did not advance to Intro")
 				quit(1)
@@ -129,7 +129,7 @@ func run() -> void:
 			black = manager.curtain.modulate.a >= 1
 	check(black, "Expected fully black curtain before changing floors")
 	await frames(70)
-	if not current_scene or current_scene.scene_file_path != "res://scenes/main.tscn":
+	if not current_scene or current_scene.scene_file_path != "res://levels/ASCEND_Level_01/scenes/main.tscn":
 		push_error("Did not arrive in Main")
 		quit(1)
 		return

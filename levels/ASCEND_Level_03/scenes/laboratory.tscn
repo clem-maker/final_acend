@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/ASCEND_Level_03/scripts/laboratory.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://shared/scenes/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/scenes/elevator.tscn" id="lift"]
+[ext_resource type="PackedScene" path="res://levels/ASCEND_Level_03/monsters/hunter.tscn" id="hunter"]
+[ext_resource type="PackedScene" path="res://shared/scenes/flashlight_pickup.tscn" id="pickup"]
+[sub_resource type="Environment" id="Environment_jyhfs"]
+background_mode = 1
+background_color = Color(0.009,0.014,0.017,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.36,0.47,0.54,1)
+ambient_light_energy = 0.16
+tonemap_mode = 2
+ssao_enabled = true
+ssao_radius = 0.85
+glow_enabled = true
+glow_intensity = 0.45
+fog_enabled = true
+fog_light_color = Color(0.16,0.24,0.28,1)
+fog_density = 0.012
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.005
+volumetric_fog_length = 34.0
+
+[node name="Laboratory" type="Node3D"]
+script = ExtResource("logic")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_jyhfs")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector3(0, -0.18, 26.64)
+
+[node name="ArrivalLift" parent="." instance=ExtResource("lift")]
+position = Vector3(0,0,24)
+rotation = Vector3(0,3.14159265,0)
+destination = ""
+starts_open = true
+automatic_close = false
+automatic_open = false
+floor_label = "03"
+
+[node name="Elevator" parent="." instance=ExtResource("lift")]
+position = Vector3(0,0,-24)
+destination = ""
+destination_spawn = NodePath("ArrivalLift/Arrival")
+floor_label = "03"
+
+[node name="Structure" type="NavigationRegion3D" parent="."]
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Hunter" parent="." instance=ExtResource("hunter")]
+position = Vector3(13,0.06,12)
+
+[node name="FlashlightPickup" parent="." instance=ExtResource("pickup")]
+position = Vector3(1.34,0.87,21.6)
+
+[node name="Display" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Objective" type="Label" parent="Display"]
+offset_left = 32
+offset_top = 30
+theme_override_colors/font_color = Color(0.81,0.88,0.86,1)
+theme_override_colors/font_shadow_color = Color(0,0,0,1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 16
+
+[node name="Result" type="Label" parent="Display"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 23

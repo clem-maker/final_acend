@@ -1,0 +1,29 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://shared/scripts/hunter.gd" id="1"]
+[sub_resource type="CapsuleShape3D" id="capsule"]
+height = 1.88
+radius = 0.31
+[node name="Hunter" type="CharacterBody3D" groups=["office_actor"]]
+script = ExtResource("1")
+appearance = "res://levels/ASCEND_Level_02/monsters/Mint.glb"
+idle = "idle-subtle"
+walk = "zombie-walk"
+run = "jog"
+bite = "punch-cross"
+walk_speed = 1.28
+chase_speed = 3.74
+grace = 21
+sight = 10
+hearing = 13
+reach = 1.16
+route = PackedVector2Array(-13,0, -13,16, 0,16, 0,0, 13,0, 13,-16, 0,-16, -13,-16, -13,0)
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("capsule")
+position = Vector3(0,0.94,0)
+[node name="VisualSlot" type="Node3D" parent="."]
+scale = Vector3(1,1,1)
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.38
+target_desired_distance = 0.42
+radius = 0.32
+path_height_offset = 0.1

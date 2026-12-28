@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bm4rcxdoo2qqs"]
+
+[ext_resource type="Script" path="res://shared/scripts/soundmanager.gd" id="1_5n3uu"]
+[ext_resource type="AudioStream" path="res://shared/assets/sounds/Juhani Junkala [Retro Game Music Pack] Level 3.wav" id="2_npgna"]
+[ext_resource type="AudioStream" path="res://shared/assets/sounds/Win Jingle.wav" id="3_hklso"]
+
+[node name="Soundmanager" type="Control" unique_id=328148590 node_paths=PackedStringArray("musik_loadingscreen")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_5n3uu")
+musik_loadingscreen = NodePath("musik_loadingscreen")
+
+[node name="musik_intro" type="AudioStreamPlayer" parent="." unique_id=45182646]
+stream = ExtResource("2_npgna")
+volume_db = -30.0
+pitch_scale = 0.9
+bus = &"music"
+
+[node name="musik_loadingscreen" type="AudioStreamPlayer" parent="." unique_id=318931077]
+stream = ExtResource("3_hklso")
+volume_db = -30.0
+pitch_scale = 0.9
+bus = &"music"
+
+[node name="musik_menu" type="AudioStreamPlayer" parent="." unique_id=556998593]
+stream = ExtResource("3_hklso")
+volume_db = -30.0
+pitch_scale = 0.9
+bus = &"music"
+
+[connection signal="finished" from="musik_intro" to="." method="_on_musik_finished"]
+[connection signal="finished" from="musik_loadingscreen" to="." method="_on_musik_loadingscreen_finished"]

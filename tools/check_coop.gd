@@ -1,17 +1,14 @@
-extends SceneTree
+extends "check_sectors.gd"
 # Two independent clients against a running loopback server. No test RPCs.
 var net
-var host: bool
 var pin_file := "res://.godot/coop-pin"
-var p
-var room
 var start := Time.get_ticks_msec()
 
 func _initialize():
 	run.call_deferred()
 
 func _process(_delta):
-	if Time.get_ticks_msec()-start>150000:
+	if Time.get_ticks_msec()-start>410000:
 		print("Timeout ",net.message, " ",p.position if is_instance_valid(p) else "-")
 		quit(1)
 	return false
@@ -47,7 +44,7 @@ func run():
 	if OS.get_cmdline_user_args().has("packed"):
 		pin_file = OS.get_user_data_dir().path_join("coop-test-pin")
 	host = OS.get_cmdline_user_args().has("host")
-	change_scene_to_file("res://coop/menu.tscn")
+	change_scene_to_file("res://shared/coop/menu.tscn")
 	await scene_changed
 	current_scene.mode = 1
 	net.dial("127.0.0.1",7000)
@@ -198,13 +195,19 @@ func run():
 	await walk(10.3,0)
 	await pause(1.5)
 	await walk(13.45,0)
+	await wait_floor(2)
+	assert((p.equipment.current!=null)==host and room.lamps.size()==1)
+	await hospital()
+	await wait_floor(3)
+	assert((p.equipment.current!=null)==host and room.lamps.size()==1)
+	await laboratory()
 	while not room.over: await process_frame
 	print(room.status.text)
-	assert(room.status.text.contains("CLEARED") and room.level.installed.size()==3)
+	assert(room.status.text.contains("CLEARED") and room.level.cleared)
 	await pause(.6)
 	net.lobby.rpc_id(1,"retry")
 	while room==net.world: await process_frame
-	await wait_floor(1)
+	await wait_floor(3)
 	if not host:
 		net.leave()
 		await pause(.3)

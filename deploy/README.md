@@ -15,9 +15,9 @@ cd "$HOME/ascend-update"
 sh ./update.sh
 ```
 
-The updater checks the hashes and runs the new release with `--verify-server` without binding a network port. Expect both Intro and Main to be checked with two actors and zero cameras. If the check fails, keep the old files. On success the updater stops the active user service, checks the launcher lock, saves the previous binary and PCK together under the home directory and replaces only those two files. An active user service restarts automatically.
+The updater checks the hashes and runs the new release with `--verify-server` without binding a network port. Expect Intro, office, hospital and laboratory to be checked with two actors and zero cameras. If the check fails, keep the old files. On success the updater stops the active user service, checks the launcher lock, saves the previous binary and PCK together under the home directory and replaces only those two files. An active user service restarts automatically.
 
-4. For manual startup run `~/ascend/start.sh`. For the service use `journalctl --user -u ascend.service -f` to read logs. Check for the same Tailscale address and UDP port as before. After joining, expect a ready entry for every peer followed by "Simulation running on floor 0" and later floor 1.
+4. For manual startup run `~/ascend/start.sh`. For the service use `journalctl --user -u ascend.service -f` to read logs. Check for the same Tailscale address and UDP port as before. After joining, expect a ready entry for every peer followed by "Simulation running on floor 0" and later floors 1, 2 and 3.
 5. Use matching Windows clients. Close the game first. Keep the old build in a separate directory. When using an existing Godot 4.8 standard Windows release client, replace its companion ASCEND.pck with the new Windows ASCEND.pck. The Pi's ascend.pck is a different file. Players using the editor should use the updated project. Reconnect using the same address.
 
 For rollback, stop the game service with `systemctl --user stop ascend.service` or stop the manual process with `~/ascend/stop.sh`. Copy the previous ascend.arm64 and ascend.pck from the backup folder printed by the updater to `~/ascend/`, run `chmod 750 ~/ascend/ascend.arm64` and start the same way as before.
@@ -25,23 +25,26 @@ For rollback, stop the game service with `systemctl --user stop ascend.service` 
 
 ## Build on Windows
 
-1. Open final_acend/project.godot in Godot 4.8 stable. Wait for imports. In Editor → Manage Export Templates install the **matching 4.8 stable standard** templates from Godot. A different minor version is insufficient. Verify the Linux ARM64 release template is installed. No editor or templates are needed on the Pi.
+1. Restore the [local art dependencies](../levels/CREDITS.md) before making client builds from a fresh checkout. Open final_acend/project.godot in Godot 4.8 stable. Wait for imports. In Editor → Manage Export Templates install the **matching 4.8 stable standard** templates from Godot. A different minor version is insufficient. Verify the Linux ARM64 release template is installed. No editor or templates are needed on the Pi.
 2. Open Project → Export. Use **Pi 5 Server** (Linux, arm64, dedicated server) and **Windows Client** (Windows Desktop, x86_64). Export release builds. Alternatively run in PowerShell from the final_acend folder, adjusting the executable path if needed.
 
 ```powershell
 $godot = "$HOME\Desktop\Godot_v4.8-stable_win64.exe"
-New-Item -ItemType Directory -Force build/pi,build/windows
-& $godot --headless --export-release "Pi 5 Server" build/pi/ascend.arm64
+New-Item -ItemType Directory -Force ../ASCEND-build/pi,../ASCEND-build/windows
+& $godot --headless --export-release "Pi 5 Server" ../ASCEND-build/pi/ascend.arm64
 if ($LASTEXITCODE -ne 0) { throw "Server export failed" }
-& $godot --headless --export-release "Windows Client" build/windows/ASCEND.exe
+& $godot --headless --export-release "Windows Client" ../ASCEND-build/windows/ASCEND.exe
 if ($LASTEXITCODE -ne 0) { throw "Client export failed" }
-Copy-Item deploy/start.sh,deploy/stop.sh,deploy/ascend.service,deploy/server.cfg,deploy/update.sh build/pi/
-$checks = foreach ($file in "ascend.arm64","ascend.pck") { (Get-FileHash "build/pi/$file").Hash.ToLowerInvariant() + "  " + $file }
-[IO.File]::WriteAllText("$PWD/build/pi/SHA256SUMS",($checks -join "`n")+"`n")
-Get-ChildItem build/pi,build/windows
+Copy-Item deploy/start.sh,deploy/stop.sh,deploy/ascend.service,deploy/server.cfg,deploy/update.sh ../ASCEND-build/pi/
+$checks = foreach ($file in "ascend.arm64","ascend.pck") { (Get-FileHash "../ASCEND-build/pi/$file").Hash.ToLowerInvariant() + "  " + $file }
+[IO.File]::WriteAllText("$PWD/../ASCEND-build/pi/SHA256SUMS",($checks -join "`n")+"`n",[Text.UTF8Encoding]::new($false))
+Copy-Item levels/CREDITS.md ../ASCEND-build/windows/
+$guide = [IO.File]::ReadAllText("$PWD/deploy/README.md")
+[IO.File]::WriteAllText("$PWD/../ASCEND-build/pi/UPDATE.md",$guide.Substring($guide.IndexOf("## Update"),$guide.IndexOf("## Build on Windows")-$guide.IndexOf("## Update")))
+Get-ChildItem ../ASCEND-build/pi,../ASCEND-build/windows
 ```
 
-3. Verify both ascend.arm64 and ascend.pck exist before copying. The PCK alone is data. Keep the executable beside it. Transfer the **contents** of build/pi to a folder named ascend under the Pi user's home directory using a USB drive or private LAN file transfer. Keep the Linux shell scripts in LF format. Copy the full build/windows folder to both PCs including the PCK and any runtime DLLs. Do not mix PCKs or put build output in Git.
+3. Verify both ascend.arm64 and ascend.pck exist before copying. The PCK alone is data. Keep the executable beside it. Transfer the **contents** of ../ASCEND-build/pi to a folder named ascend under the Pi user's home directory using a USB drive or private LAN file transfer. Keep the Linux shell scripts in LF format. Copy the full ../ASCEND-build/windows folder to both PCs including the PCK and any runtime DLLs. Do not mix PCKs or put build output in Git.
 
 ## Pi installation
 
@@ -132,7 +135,7 @@ Launch ASCEND.exe on each PC or use F5 in the editor. Choose Singleplayer for th
 1. Select Multiplayer, enter the same reachable server IP and port on each PC and choose Connect to Server. Enter player names. Join or create within 60 seconds of connecting.
 2. One player selects Create Private Lobby and privately shares the 10-character code. Others enter it and select Join Private Lobby. Everyone selects Ready, including the leader. The leader selects Start game. A solo player can start alone. The server closes admissions during a run. Reconnect in the next lobby.
 3. E collects an item or operates a control. F uses your collected flashlight. Each physical pickup is exclusive. There is one city pickup and one office pickup. Enter the lift together and leave it together after arrival. Fuses are shared, so any teammate can insert them. Restore all three circuits and return together. Being caught ends the run for everyone.
-4. R votes to restart the office checkpoint after death or completion. All remaining players vote. F10 disconnects during play. Escape releases the mouse and clicking recaptures it. Disconnecting removes that player from the elevator and voting requirements. Shared fuses remain. Personal lights leave with their owner. The last departure clears the lobby. Level 01 is the final stop.
+4. R votes to restart the current floor after death or completion. All remaining players vote. F10 disconnects during play. Escape releases the mouse and clicking recaptures it. Disconnecting removes that player from the elevator and voting requirements. Shared fuses remain. Personal lights leave with their owner. The last departure clears the lobby. The office lift takes everyone to hospital admissions. Hold Tab to review patient tags or lab reports. Use E on the keypad buttons or console. The laboratory exit ends the campaign.
 
 ## Regression and extension
 
@@ -144,10 +147,10 @@ godot --audio-driver Dummy --script tools/check_coop.gd -- host
 godot --audio-driver Dummy --script tools/check_coop.gd -- guest
 ```
 
-The server should report zero cameras. Each client should report one. Check the host log for FLOOR CLEARED, restart and one remaining actor. Run offline regressions with `godot --fixed-fps 60 --script tools/check_elevator.gd -- --flashlight`, `godot --fixed-fps 60 --script tools/check_office.gd` and `godot --headless --script tools/check_player.gd`.
+The server should report zero cameras. Each client should report one. Check the host log for campaign completion, restart and one remaining actor. Run offline regressions with `godot --fixed-fps 60 --script tools/check_elevator.gd -- --flashlight`, `godot --fixed-fps 60 --script tools/check_office.gd` and `godot --headless --script tools/check_player.gd`. Also run `godot --headless --script tools/check_sectors.gd` and `godot --headless --script tools/check_encounters.gd` for the two upper floors.
 
 The server simulates at 60 Hz. Clients send bounded movement at 30 Hz and receive interpolated 20 Hz snapshots. E, F, jump and floor changes use reliable messages. The server resolves interactions using its own raycast and sends accepted actions to clients. Movement follows server positions, so high round-trip latency will be perceptible. No client prediction or mid-game reconnection is provided.
 
-To add a floor register its scene in FLOORS in coop/session.gd and the Pi preset. Reuse Player, Elevator with Arrival, Interaction children and the office_door group. The shared round handles actor spawning, inputs, items, transitions and checkpoints. Use the floor's coop_round property for custom objective hooks. Gate any new AI or world-changing physics to the server and replicate any new autonomous state in coop/round.gd. Configure the previous floor's completion to release the lift. The existing final stop does not load a Level 02.
+To add a floor register its scene in FLOORS in shared/coop/session.gd and the Pi preset. Reuse Player, Elevator with Arrival, Interaction children and the office_door group. The shared round handles actor spawning, inputs, items, transitions and checkpoints. Use the floor's coop_round property for custom objective hooks. Gate any new AI or world-changing physics to the server and replicate any new autonomous state in shared/coop/round.gd. Configure the previous floor's completion to release the lift. The campaign currently ends with the temporary completion screen in Level 03.
 
 References: [Godot dedicated exports](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html), [Godot ENet](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html), [firewall examples](https://documentation.ubuntu.com/server/how-to/security/firewalls/), [shared IPv4 ranges](https://www.rfc-editor.org/rfc/rfc6598), [DS-Lite](https://www.rfc-editor.org/rfc/rfc6333).
