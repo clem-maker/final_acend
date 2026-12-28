@@ -266,9 +266,9 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 [rendering]
 
-occlusion_culling/use_occlusion_culling=true
 textures/streaming/enabled=true
 textures/streaming/memory_budget_enabled=true
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/multi_bounce_occlusion/enabled=true
 anti_aliasing/quality/msaa_3d=3
+occlusion_culling/use_occlusion_culling=true
