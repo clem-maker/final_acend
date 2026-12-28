@@ -50,7 +50,12 @@ func _ready() -> void:
 	var local := is_multiplayer_authority() if peer_id==0 else camera is Camera3D
 	set_process_input(local)
 	set_physics_process(local)
-	if local: camera.current = true
+	if local:
+		# Layer 20 is reserved for the wearer's animated head. Remote heads
+		# stay on the world layer and lights still see both for shadows.
+		$rigged_charakter/Skeleton3D/HeadBone/HeadMesh.layers = 1 << 19
+		camera.set_cull_mask_value(20, false)
+		camera.current = true
 	$HUD.visible = local
 	ray.enabled = local
 	if local:

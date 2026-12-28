@@ -10,6 +10,8 @@
 
 [ext_resource type="Script" path="res://shared/scripts/equipment_holder.gd" id="8_holder"]
 
+[ext_resource type="ArrayMesh" path="res://shared/assets/meshes/player_head.res" id="9_head"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
 albedo_texture = ExtResource("5_color")
 roughness_texture = ExtResource("6_rough")
@@ -35,6 +37,13 @@ surface_material_override/0 = SubResource("StandardMaterial3D_body")
 
 [node name="CrouchPose" type="SkeletonModifier3D" parent="rigged_charakter/Skeleton3D"]
 script = ExtResource("7_pose")
+
+[node name="HeadBone" type="BoneAttachment3D" parent="rigged_charakter/Skeleton3D"]
+bone_name = "CC_Base_Head"
+
+[node name="HeadMesh" type="MeshInstance3D" parent="rigged_charakter/Skeleton3D/HeadBone"]
+mesh = ExtResource("9_head")
+material_override = SubResource("StandardMaterial3D_body")
 
 [node name="Head" type="Node3D" parent="." unique_id=650277317]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.84, -0.195)

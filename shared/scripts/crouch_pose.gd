@@ -8,9 +8,12 @@ const Player = preload("res://shared/scripts/player.gd")
 @onready var hip := skeleton.find_bone("CC_Base_Hip")
 @onready var waist := skeleton.find_bone("CC_Base_Waist")
 @onready var neck := skeleton.find_bone("CC_Base_NeckTwist01")
+@onready var head_mesh: MeshInstance3D = $"../HeadBone/HeadMesh"
 
 
 func _process_modification() -> void:
+	# Add replicated pitch to the animated attachment, facing rig-local +Z.
+	head_mesh.rotation.x = clampf(-player.head.rotation.x, -0.65, 0.8)
 	var weight: float = player.crouch_amount
 	# The supplied idle faces diagonally, with one foot almost directly behind the other.
 	var idle: float = player.get_node("AnimationController").idle_weight
