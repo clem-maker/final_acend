@@ -93,7 +93,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif not station and not rescuing and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.screen_relative.x * mouse_sensitivity)
+		if down:
+			head.rotation.y=clampf(head.rotation.y-event.screen_relative.x*mouse_sensitivity,-1.45,1.45)
+		else: rotate_y(-event.screen_relative.x * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x - event.screen_relative.y * mouse_sensitivity,
 				deg_to_rad(-89.0), deg_to_rad(89.0))
 
@@ -107,7 +109,6 @@ var rescuing=0
 var care=0.
 var recovery=0.
 var field_pose
-var patient=Vector3.ZERO
 
 func _physics_process(delta: float) -> void:
 	if peer_id: return

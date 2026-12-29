@@ -2,7 +2,7 @@ extends Node
 ## One reserved party per process. Its Comms child relays private crew audio.
 signal changed
 const FLOORS = ["res://levels/ASCEND_Intro/scenes/intro.tscn", "res://levels/ASCEND_Level_01/scenes/main.tscn", "res://levels/ASCEND_Level_02/scenes/hospital.tscn", "res://levels/ASCEND_Level_03/scenes/laboratory.tscn", "res://levels/ASCEND_Level_04/scenes/quarantine.tscn", "res://levels/ASCEND_Level_05/scenes/machine.tscn"]
-const RELEASE = "ASCEND-P04-20261229.2"
+const RELEASE = "ASCEND-P04-20261229.3"
 var voice
 var settings = [1,true,true,0]
 var claims := {}

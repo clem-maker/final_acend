@@ -24,6 +24,11 @@ func travel(lift: Node3D, actor: CharacterBody3D) -> void:
 	actor.set_process_input(false)
 	await fade(1,seconds)
 	await RenderingServer.frame_post_draw
+	# A restart can dispose of the floor while this autoload is fading.
+	if not is_instance_valid(lift) or not lift.is_inside_tree() or not is_instance_valid(actor) or not actor.is_inside_tree():
+		curtain.modulate.a = 0
+		busy = false
+		return
 	var packed := load(lift.destination) as PackedScene
 	var next := packed.instantiate() if packed else null
 	var marker := next.get_node_or_null(path) as Marker3D if next else null
@@ -55,6 +60,12 @@ func travel(lift: Node3D, actor: CharacterBody3D) -> void:
 	var tree := get_tree()
 	tree.change_scene_to_node(next)
 	await tree.scene_changed
+	if not is_instance_valid(arriving) or tree.current_scene != next:
+		if is_instance_valid(item):
+			item.queue_free()
+		curtain.modulate.a = 0
+		busy = false
+		return
 	arriving.set_physics_process(false)
 	arriving.set_process_input(false)
 	arriving.global_transform = marker.global_transform
@@ -68,7 +79,9 @@ func travel(lift: Node3D, actor: CharacterBody3D) -> void:
 		if item.has_node("Beam"):
 			item.get_node("Beam").restore_power(powered)
 	await fade(0,seconds)
+	busy = false
+	if not is_instance_valid(arriving) or tree.current_scene != next:
+		return
 	arriving.set_physics_process(true)
 	arriving.set_process_input(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	busy = false

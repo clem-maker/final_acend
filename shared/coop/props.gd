@@ -14,6 +14,28 @@ var hand=Vector3.ZERO
 var dressing:MeshInstance3D
 var falling=0.
 var fold=0.
+var help_up=0.
+var bracing=0.
+var patient
+var limb=[]
+var grip=[]
+var progress=0.
+
+# BoneAttachment follows the final pose, including the crouch modifier.
+func treatment_arm(from: Vector3):
+	if limb.is_empty():
+		var skeleton=actor.get_node("rigged_charakter/Skeleton3D")
+		for side in ["L","R"]:
+			var anchors=[]
+			for joint in ["Forearm","Hand"]:
+				var anchor=BoneAttachment3D.new()
+				anchor.bone_name="CC_Base_"+side+"_"+joint
+				skeleton.add_child(anchor)
+				anchors.append(anchor)
+			limb.append(anchors)
+	var left=limb[0][1].global_position
+	var right=limb[1][1].global_position
+	return limb[0] if from.distance_squared_to(left)<from.distance_squared_to(right) else limb[1]
 
 func piece(parent,pos,dimensions,tone):
 	var m=MeshInstance3D.new()
@@ -129,14 +151,19 @@ func _process(dt):
 	raise_radio=move_toward(raise_radio,float(tx),dt*5.)
 	radio.visible=raise_radio>0.
 	badge.text="" if local else "▼  DOWN" if actor.down else "RADIO" if tx else "●" if v.meters.has(actor.peer_id) else ""
-	falling=move_toward(falling,float(actor.down),dt*2.)
+	falling=move_toward(falling,float(actor.down),dt*(2. if actor.down else 1.18))
 	fold=move_toward(fold,float(actor.rescuing!=0),dt*2.7)
 	var fall=smoothstep(0.,1.,falling)
+	# Bend at the waist, then tuck the knees before rising under control.
+	var sit=help_up if actor.down else smoothstep(.18,.72,falling)
+	bracing=move_toward(bracing,sit,dt*3.1)
+	if actor.rescuing: progress=move_toward(maxf(progress,actor.care-.055),actor.care,dt*.35)
+	else: progress=0.
 	rig.basis=Basis(Vector3.RIGHT,-fall*1.53)*base.basis
-	rig.position.y=base.origin.y+fall*.205
-	rig.position.z=lerpf(.205*actor.look_down*(1.-fold),.8,fall)
+	rig.position.y=base.origin.y+fall*.205*fall
+	rig.position.z=.8*sin(fall*1.53)+.205*actor.look_down*(1.-fold)*(1.-fall)-.09*fold
 	if local and (fall>0 or fold>0):
-		actor.head.position.y=lerpf(lerpf(actor.eye_height-actor.crouch_amount*actor.crouch_drop,1.30,fold),.56,fall)
+		actor.head.position.y=lerpf(lerpf(actor.eye_height-actor.crouch_amount*actor.crouch_drop,1.30,fold),.56+.36*bracing,fall)
 		actor.head.position.z=lerpf(actor.head.position.z,-.46,fold)
 		if fold>0: actor.head.rotation.x=lerpf(actor.head.rotation.x,-1.23,fold*.42)
 	if radio.visible:
@@ -145,27 +172,41 @@ func _process(dt):
 			radio.global_transform=actor.camera.global_transform.translated_local(Vector3(-.19,-.245-lower,-.34))
 		else: radio.position=Vector3(-.21,1.55-actor.crouch_amount*.49-lower,-.23)
 		hand=radio.global_position+Vector3.UP*.078
-	if actor.care>0 and actor.rescuing:
+	if actor.care>0 and actor.rescuing and is_instance_valid(patient) and patient.is_inside_tree():
+		if grip.is_empty() or not is_instance_valid(grip[0]) or not grip[0].is_inside_tree() or progress<.12:
+			grip=patient.treatment_arm(actor.global_position)
 		if not kit: open_case()
 		kit.visible=actor.care>.046 and actor.care<.932
-		var t=actor.care
+		var t=progress
 		var put=smoothstep(.05,.23,t)*(1-smoothstep(.82,.96,t))
 		kit.position=Vector3(.37,.56,-.27).lerp(Vector3(.29,.187,-.49),put)
 		lid.rotation.x=-1.87*smoothstep(.22,.32,t)*(1-smoothstep(.73,.83,t))
 		gauze.visible=t>.28 and t<.79
-		var target=actor.patient
+		var elbow=to_local(grip[0].global_position)
+		var wrist=to_local(grip[1].global_position)
+		var axis=elbow.direction_to(wrist)
+		if axis.is_zero_approx(): axis=Vector3.FORWARD
+		var target=elbow.lerp(wrist,.50)
+		var turns=smoothstep(.465,.72,t)
+		var radial=Vector3.UP.slide(axis).normalized().rotated(axis,turns*TAU*2.)
+		dressing.basis=Basis(Quaternion(Vector3.UP,axis))
 		dressing.visible=t>.51
 		dressing.position=target
-		dressing.scale.y=.12+.88*smoothstep(.51,.71,t)
-		support=to_global(Vector3(-.24,.41,-.49).lerp(target+Vector3(-.14,.055,.05),smoothstep(.38,.57,t)))
+		dressing.scale.y=.12+.88*turns
+		var steady=elbow+Vector3(-.05,.05,0)
+		support=to_global(Vector3(-.24,.41,-.49).lerp(steady,smoothstep(.32,.5,t)))
 		var apply=smoothstep(.34,.48,t)*(1-smoothstep(.7,.78,t))
-		gauze.position=(kit.position+Vector3(.03,.13,.06)).lerp(target+Vector3(.035,.078+.045*cos(t*101),.05*sin(t*101)),apply)
+		var wrap_position=target+radial*.087+axis*(turns-.5)*.068
+		gauze.position=(kit.position+Vector3(.03,.13,.06)).lerp(wrap_position,apply)
+		gauze.basis=Basis(Quaternion(Vector3.UP,axis))
 		hand=gauze.global_position if gauze.visible else kit.to_global(Vector3(0,.135,.09))
-		if t>.925: hand=to_global(target+Vector3(0,.055+2.*(t-.85),0))
+		hand=hand.lerp(to_global(wrist+Vector3.UP*.045),smoothstep(.81,.925,t))
+		if t>.94: support=to_global(steady+Vector3.UP*.06)
 		if last==0: v.sound("lock_latch_01.ogg",-13.,"vfx",actor.global_position)
 		if t>.76 and last<=.76: v.sound("lock_latch_01.ogg",-18.,"vfx",actor.global_position)
 		if t>.33 and last<=.33: v.sound("velcro_1.wav",-18.,"vfx",actor.global_position)
 	elif kit:
+		grip=[]
 		kit.hide()
 		gauze.hide()
 		dressing.hide()

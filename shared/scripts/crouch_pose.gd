@@ -29,24 +29,27 @@ func _process_modification() -> void:
 	skeleton.set_bone_global_pose(hip, stance)
 
 	var drop := Vector3(0, -lerpf(player.crouch_drop,.62,aid), lerpf(-.105,.075,aid)) * weight
+	var tuck: float = 0. if player.down else (kit.bracing*.64 if is_instance_valid(kit) else 0.)
+	drop.y -= .39 * tuck
 	var pelvis := skeleton.get_bone_global_pose(hip)
 	pelvis.origin += drop
 	skeleton.set_bone_global_pose(hip, pelvis)
 	var spine := skeleton.get_bone_global_pose(waist)
+	var sit: float = kit.bracing if is_instance_valid(kit) else 0.
 	var collar := skeleton.get_bone_global_pose(neck).origin - spine.origin
 	# Limit forward bend under the local view, especially during the jump tuck.
 	var limit := asin(clampf((0.115 - spine.origin.z) / Vector2(collar.y, collar.z).length(), -1, 1))
 	var excess := maxf(0, atan2(collar.z, collar.y) + 0.24 * weight - limit)
-	spine.basis = Basis(Vector3.RIGHT, 0.24 * weight + .52 * aid - excess * player.look_down * (1.-aid)) * spine.basis
+	spine.basis = Basis(Vector3.RIGHT, 0.24 * weight + .52 * aid - .92 * sit - excess * player.look_down * (1.-aid)) * spine.basis
 	skeleton.set_bone_global_pose(waist, spine)
-	if weight <= 0.0 and idle <= 0.0 and radio <= 0.0:
+	if weight <= 0.0 and idle <= 0.0 and radio <= 0.0 and tuck <= 0.0:
 		return
 	for side in ["L", "R"]:
 		var arm := skeleton.find_bone("CC_Base_" + side + "_Upperarm")
 		var pose := skeleton.get_bone_global_pose(arm)
 		pose.basis = Basis(Vector3.RIGHT, -0.34 * idle) * pose.basis
 		skeleton.set_bone_global_pose(arm, pose)
-		bend_leg("CC_Base_" + side + "_", drop, idle, weight, aid)
+		bend_leg("CC_Base_" + side + "_", drop, idle, maxf(weight,tuck), aid)
 	if aid>0.:
 		reach_hand("R",kit.hand,aid)
 		reach_hand("L",kit.support,aid)

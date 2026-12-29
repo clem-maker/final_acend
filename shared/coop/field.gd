@@ -193,7 +193,7 @@ func pickup(i):
 
 func candidate(a):
 	for b in crew.values():
-		if not b.down or a==b: continue
+		if not b.down or a==b or not b.grounded: continue
 		if a.position.distance_to(b.position)>1.65: continue
 		if can_reach(a,b.global_position+Vector3.UP*.31): return b
 	return null
@@ -208,6 +208,7 @@ func hit(a):
 		a.station.release(a)
 		net.broadcast("view",[a.peer_id,true])
 	a.down=true
+	a.is_sprinting=false
 	cancel(a)
 	a.velocity=Vector3.ZERO
 	for b in crew.values():
@@ -217,6 +218,8 @@ func hit(a):
 func assist(a,held,dt):
 	a.recovery=maxf(0.,a.recovery-dt)
 	if a.down:
+		# A mid-jump hit still has to settle on the floor.
+		if not a.grounded: a.simulate(dt,Vector2.ZERO,false,false,false)
 		cancel(a)
 		return true
 	var b=candidate(a) if held and not a.station and net.stock.get(a.peer_id,0)>0 else null
@@ -306,18 +309,14 @@ func _physics_process(dt):
 	var info=""
 	for i in boxes.size(): boxes[i].visible=not (gone & (1<<i))
 	for actor in crew.values():
+		actor.field_pose.help_up=0.
+	for actor in crew.values():
 		if actor.rescuing and crew.has(actor.rescuing):
-			var patient_rig=crew[actor.rescuing].get_node("rigged_charakter/Skeleton3D")
-			var nearest=INF
-			for side in ["L","R"]:
-				var elbow=patient_rig.find_bone("CC_Base_"+side+"_Forearm")
-				var wrist=patient_rig.find_bone("CC_Base_"+side+"_Hand")
-				var site=patient_rig.get_bone_global_pose(elbow).origin.lerp(patient_rig.get_bone_global_pose(wrist).origin,.42)
-				var local=actor.to_local(patient_rig.to_global(site))
-				if local.length()<nearest:
-					actor.patient=local
-					actor.patient.y=clampf(local.y,.29,.49)
-					nearest=local.length()
+			var patient_pose=crew[actor.rescuing].field_pose
+			patient_pose.help_up=smoothstep(.86,1.,actor.care)
+			actor.field_pose.patient=patient_pose
+		else:
+			actor.field_pose.patient=null
 		if actor.grounded and actor.velocity.length()>1.4 and not actor.down:
 			foot[actor.peer_id]=foot.get(actor.peer_id,0.)-dt
 			if foot[actor.peer_id]<=0:
@@ -344,5 +343,6 @@ func _physics_process(dt):
 func _exit_tree():
 	if ambience:
 		ambience.stop()
+		if is_instance_valid(net) and is_instance_valid(net.voice): net.voice.stop_effects()
 		var bus=AudioServer.get_bus_index("Ambience")
 		if added_effect and bus>=0 and AudioServer.get_bus_effect_count(bus): AudioServer.remove_bus_effect(bus,0)

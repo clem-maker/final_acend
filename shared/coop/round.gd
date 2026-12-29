@@ -207,7 +207,13 @@ func drop(id: int) -> void:
 	var old = actors[id]
 	if old.station: old.station.release(old)
 	actors.erase(id)
-	if not net.dedicated: net.stock.erase(id)
+	if not net.dedicated:
+		net.stock.erase(id)
+		for helper in actors.values():
+			if helper.rescuing==id:
+				field.cancel(helper)
+				helper.field_pose.patient=null
+				helper.field_pose.grip=[]
 	lamps.erase(id)
 	controls.erase(id)
 	presses.erase(id)
@@ -251,7 +257,7 @@ func step_actor(id: int, delta: float) -> void:
 	if not actor.station and controls.has(id) and Time.get_ticks_msec()-controls[id][3]<350:
 		var cmd: Array = controls[id]
 		axis = cmd[0]
-		aim(actor,cmd[1])
+		if not actor.down: aim(actor,cmd[1])
 		flags = cmd[2]
 	var buttons: Dictionary = presses.get(id,{})
 	if field.assist(actor,flags&4 and axis.is_zero_approx() and not buttons.has(0),delta):
@@ -451,16 +457,17 @@ func render_players(delta: float) -> void:
 		var a = actors[id]
 		var row: Array = targets[id]
 		a.global_position = a.global_position.lerp(row[1],blend)
-		if a!=me or row[9]:
+		if a!=me or row[9] or (row[8] and not a.down):
 			a.rotation.y = lerp_angle(a.rotation.y,row[2],blend)
 			a.head.rotation.x = lerp_angle(a.head.rotation.x,row[3],blend)
 		a.velocity = row[4]
 		a.apply_stance(lerpf(a.crouch_amount,row[5],blend))
 		a.grounded = row[6]
 		a.is_sprinting = row[7]
+		if a.down and not row[8]: a.head.rotation.y=0.
 		a.down=row[8]
-		a.rescuing=row[9]
-		a.care=row[10]
+		a.rescuing=row[9] if actors.has(row[9]) else 0
+		a.care=row[10] if a.rescuing else 0.
 		net.stock[id]=row[11]
 		a.equipment.update_equipment(false)
 	me.report_position()

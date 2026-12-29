@@ -115,6 +115,8 @@ func flush():
 	meters.clear()
 	radios.clear()
 	interference=0
+	tail=0
+	resample=0.
 	if tap: tap.clear_buffer()
 	waveform.clear()
 
@@ -149,6 +151,14 @@ func _process(dt):
 	if count>AudioServer.get_mix_rate()*.105:
 		tap.clear_buffer()
 		return
+	var radio=net.world!=null and Input.is_key_pressed(prefs.Transmit)
+	var held=Input.is_key_pressed(prefs.Talk) or radio
+	if not testing and (editing or ending or muted or (net.world and not held and not prefs["Voice activation"])):
+		tap.clear_buffer()
+		waveform.clear()
+		resample=0.
+		tail=0
+		return
 	var frames=tap.get_buffer(count)
 	while int(resample)<count:
 		var frame=frames[int(resample)]
@@ -158,10 +168,7 @@ func _process(dt):
 	while waveform.size()>=320:
 		var chunk=waveform.slice(0,320)
 		waveform=waveform.slice(320)
-		var radio=net.world!=null and Input.is_key_pressed(prefs.Transmit)
-		var held=Input.is_key_pressed(prefs.Talk) or radio
-		if testing or (not ending and not editing and not muted and (not net.world or held or prefs["Voice activation"])):
-			transmit(chunk,radio)
+		transmit(chunk,radio)
 
 func measure(id,samples):
 	var bars=PackedFloat32Array()
@@ -270,6 +277,7 @@ func sound(file,db=-12.,channel="vfx",place=null):
 	var out
 	if place==null: out=AudioStreamPlayer.new()
 	else: out=AudioStreamPlayer3D.new()
+	out.set_meta("one_shot",true)
 	out.bus=channel
 	if not clips.has(file): clips[file]=load(DIR+file)
 	out.stream=clips[file]
@@ -282,6 +290,13 @@ func sound(file,db=-12.,channel="vfx",place=null):
 		out.max_distance=32
 	out.finished.connect(out.queue_free)
 	out.play()
+
+# Comms survives scene changes, but a floor's one-shot sounds must not.
+func stop_effects():
+	for child in get_children():
+		if child.has_meta("one_shot"):
+			child.stop()
+			child.queue_free()
 
 var ending=false
 func _notification(what):
