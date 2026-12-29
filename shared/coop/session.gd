@@ -1,7 +1,13 @@
 extends Node
-## One reserved party per process. Only this autoload exposes RPCs.
+## One reserved party per process. Its Comms child relays private crew audio.
 signal changed
 const FLOORS = ["res://levels/ASCEND_Intro/scenes/intro.tscn", "res://levels/ASCEND_Level_01/scenes/main.tscn", "res://levels/ASCEND_Level_02/scenes/hospital.tscn", "res://levels/ASCEND_Level_03/scenes/laboratory.tscn", "res://levels/ASCEND_Level_04/scenes/quarantine.tscn", "res://levels/ASCEND_Level_05/scenes/machine.tscn"]
+const RELEASE = "ASCEND-P04-20261229.2"
+var voice
+var settings = [1,true,true,0]
+var claims := {}
+var stock := {}
+var saved_stock := {}
 var dedicated := OS.has_feature("dedicated_server") or OS.get_cmdline_user_args().has("--server")
 var connected := false
 var pending := false
@@ -50,6 +56,10 @@ func resume_round(key: String):
 	timeout[id] = Time.get_ticks_msec()+60000
 	grant_ticket(id)
 	world.add_returning(id,state)
+	var recovered = saved_stock.get(key,[0,false,epoch])
+	saved_stock.erase(key)
+	stock[id] = recovered[0]
+	world.actors[id].down = recovered[1] and recovered[2]==epoch
 	publish()
 	for peer in party:
 		if peer!=id: returned.rpc_id(peer,epoch,id,state)
@@ -76,7 +86,22 @@ func catch_up(serial: int,paths: Array,ids: Array,views: Dictionary,live: bool):
 	if live: world.apply("go",[])
 
 
+func verify_peer(id:int,data:PackedByteArray):
+	if data==RELEASE.to_utf8_buffer():
+		multiplayer.complete_auth(id)
+	else:
+		multiplayer.multiplayer_peer.disconnect_peer(id)
+
 func _ready() -> void:
+	voice = preload("res://shared/coop/voice.gd").new()
+	voice.name = "Comms"
+	add_child(voice)
+	multiplayer.auth_timeout = 5.
+	multiplayer.auth_callback = verify_peer
+	multiplayer.peer_authenticating.connect(func(id): multiplayer.send_auth(id,RELEASE.to_utf8_buffer()))
+	multiplayer.peer_authentication_failed.connect(func(_id):
+		if not dedicated: leave.call_deferred("Incompatible build or handshake timeout. Update both clients and server."))
+
 	multiplayer.server_relay = false
 	multiplayer.peer_disconnected.connect(depart)
 	multiplayer.connected_to_server.connect(func():
@@ -110,6 +135,7 @@ func check_dependencies() -> bool:
 		"res://shared/scripts/action.gd",
 		"res://shared/scenes/door.tscn",
 		"res://shared/scripts/hunter.gd",
+		"res://shared/coop/voice.gd", "res://shared/coop/field.gd",
 		"res://shared/coop/round.gd", "res://levels/ASCEND_Intro/scripts/kit.gd",
 		"res://levels/ASCEND_Intro/models/buildings/Textures/T_Concrete_BaseColor.png",
 		"res://levels/ASCEND_Intro/models/buildings/Textures/T_dark_interior.png",
@@ -184,7 +210,7 @@ func serve() -> void:
 		log_event("Connected peer %d" % id))
 	multiplayer.multiplayer_peer = peer
 	Engine.max_fps = 60
-	log_event("Listening on %s UDP %s" % [address,port])
+	log_event(RELEASE+"  Listening on %s UDP %s" % [address,port])
 
 func _process(_delta: float) -> void:
 	if not dedicated or not multiplayer.multiplayer_peer is ENetMultiplayerPeer: return
@@ -215,12 +241,15 @@ func dial(address: String, port: int) -> void:
 
 func leave(reason := "Disconnected") -> void:
 	if dedicated: return
+	voice.reset()
 	connected = false
 	pending = false
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	clear_world()
 	party.clear()
+	stock.clear()
+	claims.clear()
 	code = ""
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	note(reason)
@@ -236,12 +265,18 @@ func depart(id: int) -> void:
 	if not dedicated: return
 	log_event("Disconnected peer %d" % id)
 	timeout.erase(id)
+	voice.forget(id)
 	limits.erase(id)
 	if not party.has(id): return
 	if world and tickets.has(id):
+		saved_stock[tickets[id]] = [stock.get(id,0),world.actors[id].down,epoch]
 		var actor = world.actors[id]
 		if actor.station: actor.station.release(actor)
 		absent[tickets[id]] = [party[id],[actor.global_transform,world.lamps.get(id)],epoch,checkpoint.get(id),world.index]
+	if world:
+		for helper in world.actors.values():
+			if helper.rescuing==id: world.field.cancel(helper)
+	stock.erase(id)
 	tickets.erase(id)
 	party.erase(id)
 	checkpoint.erase(id)
@@ -249,6 +284,9 @@ func depart(id: int) -> void:
 	if party.is_empty():
 		code = ""
 		absent.clear()
+		saved_stock.clear()
+		claims.clear()
+		settings = [1,true,true,0]
 		clear_world()
 		multiplayer.multiplayer_peer.refuse_new_connections = false
 		return
@@ -279,10 +317,26 @@ func allowed(id: int, kind: String, interval: int) -> bool:
 
 func publish() -> void:
 	host_id = party.keys()[0]
-	for id in party: roster.rpc_id(id,party,code,host_id)
+	for id in party:
+		roster.rpc_id(id,party,code,host_id)
+		rules.rpc_id(id,settings)
+
+@rpc("authority","reliable")
+func rules(values:Array):
+	settings = values
+	changed.emit()
+
+@rpc("any_peer","reliable")
+func configure(mode:int, events:bool, lifts:bool):
+	var id = multiplayer.get_remote_sender_id()
+	if dedicated and not world and id==host_id and party.has(id) and mode in range(4):
+		settings = [mode,events,lifts,0]
+		publish()
 
 @rpc("authority","reliable")
 func roster(members: Dictionary, pin: String, leader: int) -> void:
+	for id in party:
+		if not members.has(id): voice.forget(id)
 	party = members
 	code = pin
 	host_id = leader
@@ -333,6 +387,12 @@ func lobby(cmd: String) -> void:
 
 func begin(index: int, retry := false) -> void:
 	if not dedicated or party.is_empty() or index<0 or index>=FLOORS.size(): return
+	if not world:
+		claims.clear()
+		stock.clear()
+		settings[3] = randi()
+		if "--no-horror" in OS.get_cmdline_user_args(): settings = [settings[0],false,false,settings[3]]
+		publish()
 	if not retry:
 		checkpoint = world.lamps.duplicate() if world else {}
 	elif world:
@@ -350,6 +410,7 @@ func begin(index: int, retry := false) -> void:
 		load_floor.rpc_id(id,index,epoch,checkpoint)
 
 func mount(index: int, lights: Dictionary) -> bool:
+	voice.flush()
 	clear_world()
 	var controller := load("res://shared/coop/round.gd") as Script
 	if not controller or not controller.can_instantiate():

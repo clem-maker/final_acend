@@ -35,9 +35,10 @@ func _ready():
 func _process(delta):
 	if server: return
 	clock += delta
+	var steady = get_node("/root/Coop").voice.prefs["Reduce flashes"]
 	for pair in fittings:
 		var t := fposmod(clock+pair[0].position.z,10.64)
-		pair[0].light_energy = pair[1]*(.08 if t<.079 or (t>.22 and t<.39) else 1.)
+		pair[0].light_energy = pair[1]*(.08 if not steady and (t<.079 or (t>.22 and t<.39)) else 1.)
 	if whirr: whirr.volume_db = -25.+1.7*sin(clock*.46)
 
 func ambience():
@@ -65,9 +66,9 @@ func ambience():
 		data.encode_s16(i*2,clampi(int((air+motor*pulse)*envelope*31000),-32767,32767))
 	stream.data = data
 	whirr = AudioStreamPlayer.new()
+	whirr.bus="Ambience"
 	whirr.stream = stream
 	whirr.volume_db = -25
-	whirr.bus = "vfx"
 	add_child(whirr)
 	whirr.play()
 

@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 [audio]
 
 buses/default_bus_layout="uid://dacsah8htow5l"
+driver/enable_input=true
 
 [autoload]
 

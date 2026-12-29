@@ -36,6 +36,7 @@ func _ready() -> void:
 		field.add_theme_color_override("font_color",PALE)
 		field.add_theme_stylebox_override("normal",box(Color("172126")))
 	address.placeholder_text = "Server IP or hostname"
+	address.text = "100.91.32.31"
 	port.text = "7000"
 	port.max_length = 5
 	nick.placeholder_text = "Player name"
@@ -44,6 +45,9 @@ func _ready() -> void:
 	pin.max_length = 10
 	net.changed.connect(refresh)
 	refresh()
+	if not net.voice.intro_done and net.voice.prefs["Play intro"] and not OS.get_cmdline_user_args().has("--no-intro"):
+		add_child(load("res://shared/coop/reveal.gd").new())
+	net.voice.intro_done=true
 
 func box(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -72,7 +76,13 @@ func button(title: String, callback: Callable, disabled := false) -> void:
 	b.pressed.connect(callback)
 	panel.add_child(b)
 
+var mutes=[]
+func _process(_dt):
+	for b in mutes:
+		var id=b.get_meta("peer")
+		b.text=("Mic off" if net.voice.muted else "Mic on") if id==multiplayer.get_unique_id() else ("Unmute" if net.voice.blocked.has(id) else "Mute")
 func refresh() -> void:
+	mutes.clear()
 	visible = net.world==null
 	for child in panel.get_children():
 		panel.remove_child(child)
@@ -84,7 +94,8 @@ func refresh() -> void:
 		line(" ")
 		button("Singleplayer",func(): get_tree().change_scene_to_file("res://shared/scenes/loading_screen.tscn"))
 		button("Multiplayer",func(): mode = 1; refresh())
-		button("Quit",get_tree().quit)
+		button("Settings",net.voice.open_settings)
+		button("Quit",net.voice.shutdown)
 		return
 	if net.message: line(net.message,14,AMBER)
 	if not net.connected:
@@ -97,6 +108,7 @@ func refresh() -> void:
 		else: button("Cancel",net.leave)
 		return
 	if net.party.is_empty():
+		button("Settings",net.voice.open_settings)
 		if net.ticket: button("Resume session",func(): net.resume_round.rpc_id(1,net.ticket))
 		line("PLAYER NAME")
 		panel.add_child(nick)
@@ -106,10 +118,45 @@ func refresh() -> void:
 	else:
 		var id := multiplayer.get_unique_id()
 		var everyone := true
+		var modes=["Easy","Normal","Hard","Nightmare"]
+		var options=OptionButton.new()
+		for value in modes: options.add_item(value)
+		options.select(net.settings[0])
+		options.disabled=id!=net.host_id
+		options.item_selected.connect(func(i): net.configure.rpc_id(1,i,net.settings[1],net.settings[2]))
+		line("DIFFICULTY   /   "+net.RELEASE)
+		panel.add_child(options)
+		for k in [1,2]:
+			var toggle=CheckButton.new()
+			toggle.text="Random Horror Events" if k==1 else "Elevator Horror Events"
+			toggle.disabled=id!=net.host_id
+			toggle.button_pressed=net.settings[k]
+			toggle.toggled.connect(func(on):net.configure.rpc_id(1,net.settings[0],on if k==1 else net.settings[1],on if k==2 else net.settings[2]))
+			panel.add_child(toggle)
+		button("Audio and settings",net.voice.open_settings)
+		line("Mic starts muted    /    "+OS.get_keycode_string(net.voice.prefs.Mute)+"   Toggle mic")
 		line("CREW     /     "+net.code,18)
 		for peer in net.party:
 			var row: Array = net.party[peer]
-			line(("READY     " if row[1] else "WAIT       ")+row[0]+("   /   Leader" if peer==net.host_id else ""),16,AMBER if row[1] else PALE)
+			var strip=HBoxContainer.new()
+			panel.add_child(strip)
+			var label=Label.new()
+			label.text=("READY   " if row[1] else "WAIT    ")+row[0]+("   /   HOST" if peer==net.host_id else "")
+			label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			label.add_theme_color_override("font_color",AMBER if row[1] else PALE)
+			strip.add_child(label)
+			var bars=load("res://shared/coop/wave.gd").new()
+			bars.comms=net.voice
+			bars.peer=0 if peer==id else peer
+			strip.add_child(bars)
+			var mute=Button.new()
+			mute.custom_minimum_size.x=96
+			mute.pressed.connect(func():
+				if peer==id: net.voice.mute(not net.voice.muted)
+				else: net.voice.toggle_peer(peer))
+			mute.set_meta("peer",peer)
+			strip.add_child(mute)
+			mutes.append(mute)
 			everyone = everyone and row[1]
 		button("Not ready" if net.party[id][1] else "Ready",func(): net.lobby.rpc_id(1,"ready"))
 		button("Start game",func(): net.lobby.rpc_id(1,"start"),not everyone or id!=net.host_id)

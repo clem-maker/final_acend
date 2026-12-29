@@ -18,3 +18,8 @@
 
 /levels/ASCEND_Level_05/monsters/local/
 /levels/ASCEND_Level_04/models/local/
+
+# Private Phase 04 source assets. Restore from the owner's Downloads folder.
+/shared/assets/field/*.glb*
+/shared/assets/field/radio_*.png*
+/shared/assets/field/*.wav*

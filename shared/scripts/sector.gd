@@ -65,15 +65,16 @@ func remember():
 	if had_light: light_on = player.equipment.current.get_node("Beam").powered
 
 func crew() -> Array:
-	return coop_round.actors.values() if coop_round else [player]
+	return coop_round.actors.values().filter(func(a): return not a.down) if coop_round else [player]
 
 func _physics_process(delta: float):
 	if finished or manager.busy: return
 	if coop_round and (not coop_round.running or coop_round.over or coop_round.travelling): return
 	elapsed += delta
+	var steady = not server and get_node("/root/Coop").voice.prefs["Reduce flashes"]
 	for pair in fittings:
 		var t := fposmod(elapsed+pair[0].position.z,7.3)
-		pair[0].light_energy = pair[1]*(.15 if t<.08 or (t>.22 and t<.29) else 1.0)
+		pair[0].light_energy = pair[1]*(.15 if not steady and (t<.08 or (t>.22 and t<.29)) else 1.0)
 	if not server:
 		feedback = maxf(0,feedback-delta)
 		notes.text = "\n\n".join(history) if Input.is_key_pressed(KEY_TAB) else message if feedback>0 else ""

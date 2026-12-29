@@ -85,7 +85,7 @@ func _physics_process(delta: float) -> void:
 	if outage and not objective.complete():
 		pulses += delta
 		var dark := fmod(pulses,9.0)
-		flicker.light_energy = .22 if dark<.09 or (dark>.21 and dark<.29) else 1.6
+		flicker.light_energy = .22 if not get_node("/root/Coop").voice.prefs["Reduce flashes"] and (dark<.09 or (dark>.21 and dark<.29)) else 1.6
 	if lift.state==lift.State.CLOSING and not lift.locked:
 		hunter.active = false
 

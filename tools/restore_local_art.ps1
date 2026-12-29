@@ -55,3 +55,36 @@ if (!(Test-Path -LiteralPath $george)) {
     }
 }
 Write-Output 'Local art ready. Open Godot and let imports finish.'
+
+# Phase 04. Godot extracts the companion radio texture on import.
+$phase = Join-Path $Downloads 'ASCEND_Phase_04'
+$field = Join-Path (Split-Path -Parent $PSScriptRoot) 'shared/assets/field'
+[void][IO.Directory]::CreateDirectory($field)
+foreach ($pair in @(
+    @('First Aid Kit by Quaternius - Hp80p6148W.glb','kit.glb'),
+    @('Walkie talkie by Poly by Google - aYdn7ZZaYqa.glb','radio.glb')
+)) {
+    $target = Join-Path $field $pair[1]
+    if (!(Test-Path -LiteralPath $target)) {
+        [IO.File]::Copy((Join-Path $phase $pair[0]),$target,$false)
+    }
+}
+foreach ($library in 'FilmCow Recorded SFX','FilmCow Designed SFX') {
+    $pack = [IO.Compression.ZipFile]::OpenRead((Join-Path $phase ($library+'.zip')))
+    try {
+        $names = if ($library -like '*Recorded*') {
+            'clicky button 1','door knock 1','metal hit 1','pipe backup 1','velcro 1'
+        } else { 'big distant thump 1','sci fi click 1' }
+        foreach ($name in $names) {
+            $target = Join-Path $field ($name.Replace(' ','_')+'.wav')
+            if (Test-Path -LiteralPath $target) { continue }
+            $entry = $pack.GetEntry("$library/$name.wav")
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,$target,$false)
+            if ($name -eq 'door knock 1') {
+                $data = [IO.File]::ReadAllBytes($target)
+                [Array]::Resize([ref]$data,8+[BitConverter]::ToInt32($data,4))
+                [IO.File]::WriteAllBytes($target,$data)
+            }
+        }
+    } finally { $pack.Dispose() }
+}

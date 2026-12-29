@@ -1,6 +1,7 @@
 extends Node
 ## A fresh round owns one floor. Only the server steps gameplay.
 var net
+var field
 var index: int
 var level
 var lift
@@ -98,6 +99,7 @@ func add_returning(id: int, state: Array):
 	actors.values()[0].get_parent().add_child(actor)
 	actor.add_to_group("office_actor")
 	actor.global_transform = state[0]
+	field.decorate(actor)
 	if state[1]!=null:
 		lamps[id] = state[1]
 		give_lamp(actor,state[1])
@@ -180,6 +182,9 @@ func setup(session, floor_index: int, carried: Dictionary) -> bool:
 			tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			actor.add_child(tag)
 	prepare_supply()
+	field=preload("res://shared/coop/field.gd").new()
+	add_child(field)
+	field.setup(self,level,index,me)
 	doors = get_tree().get_nodes_in_group("office_door")
 	if not net.dedicated:
 		me.camera.make_current()
@@ -202,6 +207,7 @@ func drop(id: int) -> void:
 	var old = actors[id]
 	if old.station: old.station.release(old)
 	actors.erase(id)
+	if not net.dedicated: net.stock.erase(id)
 	lamps.erase(id)
 	controls.erase(id)
 	presses.erase(id)
@@ -214,11 +220,13 @@ func drop(id: int) -> void:
 		if "player" in level: level.player = next
 	old.get_parent().remove_child(old)
 	old.queue_free()
+	if net.dedicated and actors.values().all(func(a):return a.down): finish(false)
 	restock()
 
 func should_trip() -> bool:
 	var outside := false
 	for actor in actors.values():
+		if actor.down: continue
 		if lift.to_local(actor.global_position).z < .42: return false
 		if actor.position.x<2.8 or absf(actor.position.z)>6: outside = true
 	return outside
@@ -246,6 +254,9 @@ func step_actor(id: int, delta: float) -> void:
 		aim(actor,cmd[1])
 		flags = cmd[2]
 	var buttons: Dictionary = presses.get(id,{})
+	if field.assist(actor,flags&4 and axis.is_zero_approx() and not buttons.has(0),delta):
+		presses.erase(id)
+		return
 	actor.simulate(delta,axis,bool(flags & 1),bool(flags & 2),buttons.has(0))
 	if actor.station:
 		if buttons.has(1) or buttons.has(0):
@@ -258,7 +269,9 @@ func step_actor(id: int, delta: float) -> void:
 	if buttons.has(1):
 		aim(actor,buttons[1])
 		var action = actor.aimed_action()
+		if not action: field.take(actor)
 		if action:
+			if index: level.hunter.investigate(actor.global_position)
 			var path: NodePath = level.get_path_to(action)
 			# Clients never supply target paths, item IDs, positions or outcomes.
 			if action.get("kind")!=4 and index>0 and not action.get_parent().get_parent().is_in_group("office_door") and not action.has_meta("viewer"):
@@ -279,6 +292,7 @@ func step_cabin(delta: float) -> void:
 	if lift.locked or loaded.size()!=actors.size(): return
 	var all_inside := true
 	for actor in actors.values():
+		if actor.down: continue
 		var p: Vector3 = lift.to_local(actor.global_position)
 		if lift.automatic_open and lift.state==lift.State.CLOSED and absf(p.y)<1.3 and absf(p.x)<2 and p.z<2.8 and p.z>-.4:
 			lift.open_doors()
@@ -307,7 +321,7 @@ func finish(success: bool) -> void:
 	net.broadcast("end",[success])
 
 func _input(event: InputEvent) -> void:
-	if not me or not event is InputEventKey or not event.pressed or event.echo: return
+	if net.voice.editing or not me or not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_F10: net.leave.call_deferred()
 	elif over and event.keycode==KEY_R: net.lobby.rpc_id(1,"retry")
 
@@ -330,7 +344,7 @@ func _physics_process(delta: float) -> void:
 		var states := []
 		for id in actors:
 			var a = actors[id]
-			states.append([id,a.global_position,a.rotation.y,a.head.rotation.x,a.velocity,a.crouch_amount,a.grounded,a.is_sprinting])
+			states.append([id,a.global_position,a.rotation.y,a.head.rotation.x,a.velocity,a.crouch_amount,a.grounded,a.is_sprinting,a.down,a.rescuing,a.care,net.stock.get(id,0)])
 		var leaves := PackedFloat32Array()
 		for door in doors: leaves.append(door.leaf.position.x)
 		var monster := []
@@ -340,11 +354,14 @@ func _physics_process(delta: float) -> void:
 		if level.has_method("sample"):
 			var h = level.hunter
 			monster = [h.position,h.rotation.y,h.state,h.visible,level.sample()]
-		var packet := [states,lift.state,lift.aperture,leaves,monster,travelling]
+		var packet := [states,lift.state,lift.aperture,leaves,monster,travelling,field.gone]
 		for id in actors: net.snapshot.rpc_id(id,net.epoch,packet)
 
 func apply(kind: String, data: Array) -> void:
 	match kind:
+		"kit": field.pickup(data[0])
+		"recovered": net.voice.sound("lock_latch_01.ogg")
+		"disturbance": field.play_event(data[0],data[1])
 		"go":
 			running = true
 			status.text = ""
@@ -381,6 +398,7 @@ func apply(kind: String, data: Array) -> void:
 			status.text = ("ASCEND     /     05     •     FLOOR CLEARED\nEmergency lift restored. End of current campaign.\n" if data[0] else "SIGNAL LOST") + "     [R] Vote to restart     [F10] Disconnect"
 
 func receive(data: Array) -> void:
+	field.gone=data[6]
 	for row in data[0]: targets[row[0]] = row
 	if lift.state!=data[1]:
 		var sound = lift.opening_sound if data[1]==lift.State.OPENING else lift.closing_sound if data[1]==lift.State.CLOSING else null
@@ -404,7 +422,7 @@ func receive(data: Array) -> void:
 		h.visible = hunter_target[3]
 		h.state = hunter_target[2]
 		if not "mode" in h or hunter_target[4][0]==0:
-			h.play([h.idle,h.walk,h.walk,h.run,h.idle,h.bite,h.walk][h.state])
+			h.play([h.idle,h.walk,h.walk,h.run,h.idle,h.bite,h.walk,h.idle][h.state])
 		if level.has_method("restore"):
 			level.restore(hunter_target[4])
 			travelling = data[5]
@@ -416,7 +434,7 @@ func receive(data: Array) -> void:
 			lift.get_node("Indicator").text = "—"
 			level.switch_lights(false)
 			level.update_objective()
-		level.flicker.light_energy = hunter_target[5]
+		level.flicker.light_energy = 1.6 if net.voice.prefs["Reduce flashes"] and level.outage else hunter_target[5]
 	travelling = data[5]
 
 func render_players(delta: float) -> void:
@@ -433,18 +451,22 @@ func render_players(delta: float) -> void:
 		var a = actors[id]
 		var row: Array = targets[id]
 		a.global_position = a.global_position.lerp(row[1],blend)
-		if a!=me:
+		if a!=me or row[9]:
 			a.rotation.y = lerp_angle(a.rotation.y,row[2],blend)
 			a.head.rotation.x = lerp_angle(a.head.rotation.x,row[3],blend)
 		a.velocity = row[4]
 		a.apply_stance(lerpf(a.crouch_amount,row[5],blend))
 		a.grounded = row[6]
 		a.is_sprinting = row[7]
+		a.down=row[8]
+		a.rescuing=row[9]
+		a.care=row[10]
+		net.stock[id]=row[11]
 		a.equipment.update_equipment(false)
 	me.report_position()
 	me.update_camera(delta)
-	var captured := Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
-	me.update_interaction(not me.station and running and captured and not travelling)
+	var captured:bool = Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not net.voice.editing
+	me.update_interaction(not me.down and not me.rescuing and not me.station and running and captured and not travelling)
 	if not running: return
 	status.text = "" if captured else "[F10] Disconnect     Click to resume"
 	if travelling: return
@@ -457,6 +479,7 @@ func render_players(delta: float) -> void:
 	if tick%2==0:
 		var axis := Input.get_vector("left","right","up","down") if captured else Vector2.ZERO
 		var flags := int(Input.is_action_pressed("crouch"))+2*int(Input.is_action_pressed("sprint")) if captured else 0
+		if captured and Input.is_action_pressed("interact"): flags|=4
 		net.steer.rpc_id(1,net.epoch,axis,look,flags)
 	if captured:
 		var keys := ["jump","interact","flashlight"]

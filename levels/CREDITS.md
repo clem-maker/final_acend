@@ -39,3 +39,11 @@ The local art folders and their generated import metadata are ignored by Git.
 - Animated Mech Pack, George, supplied in ASCEND_Level_05/glTF-20261228T141947Z-1-001.zip. Includes the original rig, texture and clips. Run tools/restore_local_art.ps1 after checkout with the same local downloads available. Neither the alien nor the camera nor George is redistributed as a source file by Git. Retain the original permission records for all local art before public distribution.
 - Metal025, Concrete043D and SurfaceImperfections018 from the supplied 2K JPG packages. Modular pipes, electrical cables, overhead crane, portable generator, power box, barrel, cardboard box and trash bag from the supplied 2K glTF packages. Original download archives remain intact.
 - The supplied PSX Industrial Props CC0 library is already present in the office directory. Its license applies to reused models on all floors.
+
+## Phase 04
+
+- First Aid Kit by Quaternius, Hp80p6148W. Walkie talkie by Poly by Google, aYdn7ZZaYqa. Supplied GLBs with ASCEND material, label and geometry adaptations. Original sources remain local. No standalone model license accompanied these two downloads. Confirm their redistribution terms before public release.
+- Lo-Fi Horror SFX by the2000demon, CC0 1.0, https://the2000demon.itch.io. See LoFi-license.txt.
+- FilmCow Recorded SFX and FilmCow Designed SFX, used as effects in ASCEND under the supplied license. Recorded clips are clicky button 1, door knock 1, metal hit 1, pipe backup 1 and velcro 1. Designed clips are big distant thump 1 and sci fi click 1. No standalone redistribution of these sounds. See FilmCow-license.pdf.
+- ASCEND logo and intro timing reference supplied by the team. The Godot reveal uses the logo geometry, live type and particles. No reference video soundtrack is included.
+- Wear materials reuse Concrete043D and SurfaceImperfections018 from the project. Run tools/restore_local_art.ps1 with the original local downloads available before importing a fresh checkout.

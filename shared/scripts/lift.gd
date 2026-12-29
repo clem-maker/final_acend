@@ -104,7 +104,9 @@ func close_doors() -> void:
 		player.set_physics_process(false)
 	await slide(false)
 	state = State.DEPARTING
-	await get_tree().create_timer(departure_delay).timeout
+	var field=coop_round.field if coop_round else get_tree().current_scene.get_node_or_null("Field")
+	var extra=field.ride() if field else 0.
+	await get_tree().create_timer(departure_delay+extra).timeout
 	if coop_round:
 		coop_round.arrive()
 		return

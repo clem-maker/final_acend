@@ -246,11 +246,13 @@ func tick_sector(delta: float):
 	var t := fposmod(cycle_time,9.)
 	if t<5. or t>6.65: return
 	for actor in crew():
+		if actor.down: continue
 		var at: Vector3 = actor.position
 		if at.y>1.55: continue
 		for v in VENTS+[Vector3(4,0,6)]:
 			if Vector2(at.x-v.x,at.z-v.z).length()<.97:
-				end(false)
+				if coop_round: coop_round.field.hit(actor)
+				else: end(false)
 				return
 
 func _process(_delta):

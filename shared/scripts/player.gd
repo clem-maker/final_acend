@@ -47,6 +47,7 @@ var clearance := PhysicsShapeQueryParameters3D.new()
 
 
 func _ready() -> void:
+	if not peer_id: offline_field.call_deferred()
 	var local := is_multiplayer_authority() if peer_id==0 else camera is Camera3D
 	set_process_input(local)
 	set_physics_process(local)
@@ -72,12 +73,26 @@ func _ready() -> void:
 	clearance.margin = 0.0
 
 
+func offline_field():
+	if not is_inside_tree() or peer_id: return
+	var net=get_node("/root/Coop")
+	var level=get_tree().current_scene
+	if not level or net.dedicated or net.world: return
+	var index=net.FLOORS.find(level.scene_file_path)
+	if index<0: return
+	if index==0: net.settings=[1,true,true,randi()]
+	var field=load("res://shared/coop/field.gd").new()
+	field.name="Field"
+	level.add_child(field)
+	field.setup(null,level,index,self)
+
 func _input(event: InputEvent) -> void:
+	if get_node("/root/Coop").voice.editing: return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif not station and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif not station and not rescuing and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.screen_relative.x * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x - event.screen_relative.y * mouse_sensitivity,
 				deg_to_rad(-89.0), deg_to_rad(89.0))
@@ -87,6 +102,12 @@ var terrain_speed := 1.0
 var peer_id := 0
 var station: Node
 var concealed := false
+var down=false
+var rescuing=0
+var care=0.
+var recovery=0.
+var field_pose
+var patient=Vector3.ZERO
 
 func _physics_process(delta: float) -> void:
 	if peer_id: return
@@ -160,7 +181,7 @@ func update_camera(delta: float) -> void:
 	# Lean over the torso without pushing the eyes beyond the capsule radius.
 	look_down = smoothstep(0.35, 1.5, -head.rotation.x)
 	head.position.z = -0.15 - 0.095 * look_down
-	$rigged_charakter.position.z = 0.205 * look_down
+	if not down and not rescuing: $rigged_charakter.position.z = 0.205 * look_down
 	var speed := Vector2(velocity.x, velocity.z).length()
 	var offset := Vector3.ZERO
 	if grounded and speed > 0.2:
@@ -189,6 +210,8 @@ func update_interaction(captured: bool) -> void:
 	prompt.text = "[E] " + action.get_prompt()
 	prompt.show()
 	if not peer_id and Input.is_action_just_pressed("interact"):
+		var stage=get_tree().current_scene
+		if stage and stage.get("hunter"): stage.hunter.investigate(global_position)
 		action.interact(self)
 		prompt.hide()
 

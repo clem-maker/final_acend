@@ -1,6 +1,6 @@
 extends CharacterBody3D
 signal caught
-enum State { IDLE, PATROL, INVESTIGATE, CHASE, SEARCH, ATTACK, RETURN }
+enum State { IDLE, PATROL, INVESTIGATE, CHASE, SEARCH, ATTACK, RETURN, SUSPICIOUS }
 @export_file("*.glb","*.tscn","*.gltf") var appearance := ""
 @export var model: PackedScene
 @export var idle := "Zombie|ZombieIdle"
@@ -24,6 +24,14 @@ var goal := Vector3.ZERO
 var memory := 0.0
 var timer := 0.0
 var refresh := 0.0
+var search_time=3.5
+var stalled=0.
+var previous_spot=Vector3.ZERO
+func investigate(at:Vector3):
+	if not active or not visible or state in [State.CHASE,State.ATTACK,State.IDLE] or position.distance_to(at)>hearing*.84: return
+	enter(State.SUSPICIOUS,.34)
+	goal=at
+
 var active := false
 @onready var agent := $Agent
 
@@ -72,7 +80,7 @@ func enter(next: State, duration := 0.0) -> void:
 		goal = patrol_point()
 
 func clear_view(actor: CharacterBody3D) -> bool:
-	if actor.concealed: return false
+	if actor.concealed or actor.down or actor.recovery>0: return false
 	var ray := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*1.52,actor.camera.global_position)
 	# Co-op capsules share layer 2 and can overlap. Test world occlusion,
 	# otherwise two players can obscure each other's eyes at the same spot.
@@ -82,7 +90,8 @@ func clear_view(actor: CharacterBody3D) -> bool:
 
 func can_see(actor: CharacterBody3D, diff: Vector3) -> bool:
 	var facing := global_basis.z.dot(diff.normalized()) > cos(deg_to_rad(view_degrees*.5))
-	return diff.length()<sight*(1.0-.45*actor.crouch_amount) and (facing or diff.length()<2.1) and clear_view(actor)
+	var lit=actor.equipment.current and (get_parent().coop_round.lamps.get(actor.peer_id,false) if actor.peer_id else actor.equipment.current.get_node("Beam").powered)
+	return diff.length()<sight*(1.15 if lit else 1.)*(1.0-.45*actor.crouch_amount) and (facing or diff.length()<2.1) and clear_view(actor)
 
 func can_hear(actor: CharacterBody3D, distance: float) -> bool:
 	var noise := actor.velocity.length()
@@ -98,6 +107,7 @@ func select_target(actors: Dictionary) -> void:
 	var priority := -1
 	player = null
 	for actor: CharacterBody3D in actors.values():
+		if actor.down: continue
 		var diff := actor.global_position-global_position
 		diff.y = 0
 		var distance := diff.length()
@@ -131,6 +141,10 @@ func _physics_process(delta: float) -> void:
 	if state == State.ATTACK:
 		if timer>0: return
 		if distance<reach+.12 and clear_view(player):
+			if round_node:
+				round_node.field.hit(player)
+				enter(State.SEARCH,1.7)
+				return
 			active = false
 			caught.emit()
 			return
@@ -147,8 +161,14 @@ func _physics_process(delta: float) -> void:
 	elif state == State.CHASE:
 		memory -= delta
 		if memory<=0: enter(State.INVESTIGATE,6)
+	elif state==State.SUSPICIOUS:
+		if timer>0: return
+		enter(State.INVESTIGATE,7.)
 	elif heard:
-		if state!=State.INVESTIGATE: enter(State.INVESTIGATE)
+		if state!=State.INVESTIGATE:
+			investigate(player.global_position)
+			if state==State.SUSPICIOUS: return
+			enter(State.INVESTIGATE)
 		timer = 7
 		goal = player.global_position
 	elif state==State.SEARCH:
@@ -156,8 +176,18 @@ func _physics_process(delta: float) -> void:
 		play(idle)
 		if timer<=0: enter(State.RETURN)
 		return
-	elif state==State.INVESTIGATE and timer<=0:
-		enter(State.SEARCH,3.8)
+
+	if state==State.INVESTIGATE and timer<=0:
+		enter(State.SEARCH,search_time)
+		return
+	if position.distance_to(previous_spot)>.25:
+		previous_spot=position
+		stalled=0.
+	else: stalled+=delta
+	if stalled>4. and state!=State.CHASE:
+		waypoint=(waypoint+1)%route.size()
+		enter(State.RETURN)
+		stalled=0.
 	refresh -= delta
 	if refresh<=0:
 		agent.target_position = goal
@@ -165,7 +195,7 @@ func _physics_process(delta: float) -> void:
 	var next: Vector3 = agent.get_next_path_position()
 	if agent.is_navigation_finished() and state!=State.CHASE:
 		if state==State.INVESTIGATE:
-			enter(State.SEARCH,3.5)
+			enter(State.SEARCH,search_time)
 		else:
 			waypoint = (waypoint+1)%route.size()
 			enter(State.PATROL)

@@ -24,6 +24,8 @@ func toggle() -> void:
 	action.enabled = false
 	$Button/Interaction.enabled = false
 	open = not open
+	var net=get_node("/root/Coop")
+	if not net.dedicated: net.voice.sound("lock_latch_01.ogg" if open else "door_slam_01.ogg",-17.,"vfx",global_position)
 
 func _physics_process(delta: float) -> void:
 	if not moving: return
