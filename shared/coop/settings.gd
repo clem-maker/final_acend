@@ -140,7 +140,7 @@ func _input(e):
 	if not e is InputEventKey or not e.pressed or e.echo: return
 	if bind:
 		get_viewport().set_input_as_handled()
-		var busy=e.keycode in [KEY_ESCAPE,KEY_TAB,KEY_R,KEY_F9,KEY_F10,KEY_NONE]
+		var busy=e.keycode in [KEY_SPACE,KEY_ESCAPE,KEY_TAB,KEY_R,KEY_F9,KEY_F10,KEY_NONE]
 		for k in comms.KEYS:
 			if k!=bind and comms.prefs[k]==e.keycode: busy=true
 		for action in InputMap.get_actions():

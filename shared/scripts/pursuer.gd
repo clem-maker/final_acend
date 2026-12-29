@@ -15,7 +15,7 @@ func _ready():
 	super()
 	floor_snap_length = .38
 	if get_node("/root/Coop").dedicated: return
-	if model.resource_path.ends_with("George.gltf") or model.resource_path.ends_with("alien2low_poly.glb"):
+	if mechanical or appearance.ends_with("alien2low_poly.glb"):
 		for part in $VisualSlot.find_children("*","MeshInstance3D",true,false):
 			if mechanical:
 				var skin = part.get_active_material(0).duplicate()
@@ -37,8 +37,10 @@ func _process(delta):
 	if not visible or not sound: return
 	var moving := state in [State.CHASE,State.PATROL,State.RETURN,State.INVESTIGATE]
 	var rush := state in [State.CHASE,State.ATTACK]
-	phase += delta*(13. if rush else 7. if moving else 2.)
-	if not mechanical and not anim:
+	var speed := 13. if rush else 7. if moving else 2.
+	var room = get_parent().coop_round
+	phase = room.animation_time*speed if room else phase+delta*speed
+	if not mechanical:
 		$VisualSlot.position.y = .10 + absf(sin(phase))*(.063 if moving else .012)
 		$VisualSlot.rotation.z = (.26 if state==State.ATTACK else 0.) + .037*sin(phase)
 		for part in $VisualSlot.find_children("*","MeshInstance3D",true,false):

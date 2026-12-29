@@ -19,6 +19,11 @@ var over := false
 var tick := 0
 var me
 var hunter_target: Array = []
+var animation_time := 0.0
+var spectator: Camera3D
+var watching := 0
+var state_start := 0
+var last_motion := -1
 var status: Label
 var slots: Array[Node3D] = []
 var used: Array = []
@@ -204,6 +209,7 @@ func setup(session, floor_index: int, carried: Dictionary) -> bool:
 
 func drop(id: int) -> void:
 	if not actors.has(id): return
+	if watching==id: stop_watching()
 	var old = actors[id]
 	if old.station: old.station.release(old)
 	actors.erase(id)
@@ -238,10 +244,11 @@ func should_trip() -> bool:
 	return outside
 
 func set_input(id: int, axis: Vector2, look: Vector2, flags: int) -> void:
+	if not actors.has(id) or actors[id].down: return
 	controls[id] = [axis.limit_length(),look,flags,Time.get_ticks_msec()]
 
 func queue_action(id: int, button: int, look: Vector2) -> void:
-	if not running or travelling or over: return
+	if not running or travelling or over or not actors.has(id) or actors[id].down: return
 	if not presses.has(id): presses[id] = {}
 	presses[id][button] = look
 
@@ -326,10 +333,55 @@ func finish(success: bool) -> void:
 	net.log_event("Round ended success=%s" % success)
 	net.broadcast("end",[success])
 
+func stop_watching():
+	if not watching: return
+	if actors.has(watching):
+		for part in watch_parts(actors[watching]): part.layers=part.get_meta("previous_layers")
+	watching=0
+	if is_instance_valid(spectator):
+		spectator.clear_current(false)
+		spectator.queue_free()
+		spectator=null
+	me.camera.make_current()
+	me.get_node("HUD").show()
+
+func watch_parts(actor) -> Array:
+	var parts=actor.find_children("*","Label3D",true,false)
+	parts.append(actor.get_node("rigged_charakter/Skeleton3D/HeadBone/HeadMesh"))
+	return parts
+
+func follow_survivor(cycle:=false):
+	if not me.down or over:
+		stop_watching()
+		return
+	var live=actors.keys().filter(func(peer):return actors[peer]!=me and not actors[peer].down)
+	live.sort()
+	if live.is_empty():
+		stop_watching()
+		return
+	if live.has(watching) and (not cycle or live.size()==1): return
+	var id:int=live[(live.find(watching)+1)%live.size()]
+	stop_watching()
+	watching=id
+	var subject=actors[id]
+	# Only the observer gets this camera. The subject retains a passive socket.
+	spectator=Camera3D.new()
+	spectator.near=me.camera.near
+	spectator.cull_mask=me.camera.cull_mask
+	spectator.set_cull_mask_value(20,true)
+	spectator.set_cull_mask_value(19,false)
+	for part in watch_parts(subject):
+		part.set_meta("previous_layers",part.layers)
+		part.layers=1<<18
+	subject.camera.add_child(spectator)
+	spectator.make_current()
+	me.get_node("HUD").hide()
+
 func _input(event: InputEvent) -> void:
 	if net.voice.editing or not me or not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_F10: net.leave.call_deferred()
 	elif over and event.keycode==KEY_R: net.lobby.rpc_id(1,"retry")
+	elif me.down and event.keycode==KEY_SPACE: follow_survivor(true)
 
 func _physics_process(delta: float) -> void:
 	tick += 1
@@ -360,6 +412,11 @@ func _physics_process(delta: float) -> void:
 		if level.has_method("sample"):
 			var h = level.hunter
 			monster = [h.position,h.rotation.y,h.state,h.visible,level.sample()]
+		if monster:
+			if last_motion != monster[2]:
+				last_motion = monster[2]
+				state_start = tick
+			monster.append(float(tick-state_start)/Engine.physics_ticks_per_second)
 		var packet := [states,lift.state,lift.aperture,leaves,monster,travelling,field.gone]
 		for id in actors: net.snapshot.rpc_id(id,net.epoch,packet)
 
@@ -392,6 +449,7 @@ func apply(kind: String, data: Array) -> void:
 			get_node("/root/FloorTransition").fade(1,.8)
 		"end":
 			over = true
+			stop_watching()
 			if me.station: me.station.release(me)
 			me.set_process_input(false)
 			me.get_node("HUD").hide()
@@ -425,10 +483,23 @@ func receive(data: Array) -> void:
 	hunter_target = data[4]
 	if hunter_target:
 		var h = level.hunter
+		if hunter_target[3] and (not h.visible or h.position.distance_squared_to(hunter_target[0])>16.):
+			# Never interpolate across a vent teleport or a late join.
+			h.position = hunter_target[0]
+			h.rotation.y = hunter_target[1]
+			h.reset_physics_interpolation()
 		h.visible = hunter_target[3]
+		animation_time = hunter_target.back()
 		h.state = hunter_target[2]
 		if not "mode" in h or hunter_target[4][0]==0:
-			h.play([h.idle,h.walk,h.walk,h.run,h.idle,h.bite,h.walk,h.idle][h.state])
+			var clip = [h.idle,h.walk,h.walk,h.run,h.idle,h.bite,h.walk,h.idle][h.state]
+			h.play(clip)
+			if h.anim and h.anim.current_animation==clip and h.anim.current_animation_length>0:
+				var duration:float = h.anim.current_animation_length
+				var at := fposmod(animation_time,duration)
+				if h.anim.get_animation(clip).loop_mode==Animation.LOOP_NONE:
+					at=minf(animation_time,duration)
+				if absf(h.anim.current_animation_position-at)>.18: h.anim.seek(at,true)
 		if level.has_method("restore"):
 			level.restore(hunter_target[4])
 			travelling = data[5]
@@ -450,6 +521,7 @@ func render_players(delta: float) -> void:
 	var blend := 1.0-exp(-delta*24)
 	if hunter_target:
 		var h = level.hunter
+		animation_time += delta
 		h.position = h.position.lerp(hunter_target[0],blend)
 		h.rotation.y = lerp_angle(h.rotation.y,hunter_target[1],blend)
 	for id in actors:
@@ -464,17 +536,30 @@ func render_players(delta: float) -> void:
 		a.apply_stance(lerpf(a.crouch_amount,row[5],blend))
 		a.grounded = row[6]
 		a.is_sprinting = row[7]
-		if a.down and not row[8]: a.head.rotation.y=0.
+		if a.down!=row[8] and a==me:
+			a.set_process_input(not row[8])
+			a.head.rotation.y=0.
+			if not row[8]:
+				a.rotation.y=row[2]
+				a.head.rotation.x=row[3]
 		a.down=row[8]
 		a.rescuing=row[9] if actors.has(row[9]) else 0
 		a.care=row[10] if a.rescuing else 0.
 		net.stock[id]=row[11]
 		a.equipment.update_equipment(false)
+	follow_survivor()
+	if watching:
+		var subject=actors[watching]
+		subject.update_camera(delta)
+		spectator.fov=subject.sprint_fov if subject.is_sprinting else subject.normal_fov
 	me.report_position()
 	me.update_camera(delta)
 	var captured:bool = Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not net.voice.editing
 	me.update_interaction(not me.down and not me.rescuing and not me.station and running and captured and not travelling)
 	if not running: return
+	if me.down:
+		status.text = "Watching  %s    [Space] Next survivor" % net.party[watching][0] if watching else "Waiting for crew"
+		return
 	status.text = "" if captured else "[F10] Disconnect     Click to resume"
 	if travelling: return
 	if captured and actors.size()>1:

@@ -40,9 +40,27 @@ func _ready() -> void:
 		hide()
 		$Collision.disabled = true
 		return
-	if not model: model = load(appearance) as PackedScene
+	if not model:
+		if ResourceLoader.exists(appearance):
+			model = load(appearance) as PackedScene
+		if not model:
+			# Source checkouts can lack the private optimized models.
+			if appearance.ends_with("alien2low_poly.glb"):
+				model = load("res://shared/assets/meshes/alien2.glb")
+			else:
+				model = load("res://levels/ASCEND_Level_02/monsters/Mint.glb")
+				idle = "idle-subtle"
+				walk = "zombie-walk"
+				run = "jog"
+				bite = "punch-cross"
+				$VisualSlot.scale = Vector3.ONE
+			push_warning("Missing hunter visual %s. Using %s" % [appearance,model.resource_path])
 	var skin := model.instantiate()
 	$VisualSlot.add_child(skin)
+	for part in $VisualSlot.find_children("*","MeshInstance3D",true,false):
+		part.layers = 1
+		# Skinning and shader-driven limbs can move beyond the imported bounds.
+		part.extra_cull_margin = 1.25
 	if model.resource_path.ends_with("/ZombieSmooth.fbx"):
 		var decay := ShaderMaterial.new()
 		decay.shader = preload("res://levels/ASCEND_Level_01/scripts/decay.gdshader")

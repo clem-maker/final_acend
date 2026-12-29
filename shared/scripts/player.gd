@@ -190,7 +190,7 @@ func update_camera(delta: float) -> void:
 		offset = Vector3(cos(bob_time * 0.5) * 0.65, sin(bob_time), 0)
 		offset *= bob_amplitude * minf(speed / walk_speed, 1.0)
 	camera.position = camera.position.lerp(camera_base_position + offset, 1.0 - exp(-13.0 * delta))
-	camera.fov = lerpf(camera.fov, sprint_fov if is_sprinting else normal_fov, 1.0 - exp(-fov_speed * delta))
+	if camera is Camera3D: camera.fov = lerpf(camera.fov, sprint_fov if is_sprinting else normal_fov, 1.0 - exp(-fov_speed * delta))
 
 
 func aimed_action() -> Node:

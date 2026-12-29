@@ -23,6 +23,10 @@ var popup
 var bus=-1
 var resample=0.
 var waveform=PackedFloat32Array()
+var channel := 0 # 0 closed, 1 voice, 2 radio, 3 local test
+var radio_id := 0
+var sent := false
+var speech_gain := 1.0
 
 func _ready():
 	net=get_parent()
@@ -79,7 +83,13 @@ func start_capture():
 		tap=AudioEffectCapture.new()
 		tap.buffer_length=.15
 		AudioServer.add_bus_effect(bus,tap)
-	if prefs.Device in AudioServer.get_input_device_list(): AudioServer.input_device=prefs.Device
+	if prefs.Device not in AudioServer.get_input_device_list():
+		# Never open another physical microphone silently.
+		muted=true
+		testing=false
+		net.note("Microphone unavailable. Choose a device in Settings.")
+		return
+	if AudioServer.input_device!=prefs.Device: AudioServer.input_device=prefs.Device
 	tap.clear_buffer()
 	mic=AudioStreamPlayer.new()
 	mic.bus="Private input"
@@ -88,6 +98,7 @@ func start_capture():
 	mic.play()
 
 func stop_capture():
+	switch_channel(0)
 	if is_instance_valid(mic):
 		mic.stop()
 		mic.queue_free()
@@ -97,7 +108,7 @@ func stop_capture():
 	resample=0.
 	tail=0
 	meters.erase(0)
-	radios.erase(multiplayer.get_unique_id() if net.connected else 0)
+	radios.erase(radio_id)
 
 func forget(id):
 	if speakers.has(id):
@@ -111,6 +122,7 @@ func forget(id):
 	radios.erase(id)
 
 func flush():
+	switch_channel(0)
 	for id in speakers.keys(): forget(id)
 	meters.clear()
 	radios.clear()
@@ -133,32 +145,59 @@ func toggle_peer(id):
 		blocked[id]=true
 		forget(id)
 
+func switch_channel(next_channel:int):
+	if channel==next_channel: return
+	if sent and net.connected and multiplayer.multiplayer_peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED:
+		send_frame.rpc_id(1,net.epoch if net.world else -1,channel==2,PackedByteArray())
+	sent=false
+	if channel==2 or next_channel==2:
+		if next_channel==2:
+			radio_id=multiplayer.get_unique_id()
+			radios[radio_id]=true
+		else: radios.erase(radio_id)
+		if not ending: sound("clicky_button_1.wav",-16,"Radio")
+	channel=next_channel
+	if tap: tap.clear_buffer()
+	waveform.clear()
+	meters.erase(0)
+	resample=0.
+	tail=0
+	speech_gain=1.
+
+func capture_channel() -> int:
+	if ending or not prefs["Voice chat"]: return 0
+	if testing: return 3
+	if editing or muted or not net.connected or not net.code: return 0
+	if not net.world: return 1
+	if not net.world.running or net.world.travelling or net.world.over: return 0
+	if Input.is_key_pressed(prefs.Transmit): return 2
+	if Input.is_key_pressed(prefs.Talk) or prefs["Voice activation"]: return 1
+	return 0
+
 func _process(dt):
 	interference=maxf(0,interference-dt)
 	var now=Time.get_ticks_msec()
 	for id in meters.keys():
-		if now-meters[id][0]>170:
+		if now-meters[id][0]>240:
 			if radios.has(id): sound("clicky_button_1.wav",-18,"Radio")
 			forget(id)
-			if id==0 and net.connected: radios.erase(multiplayer.get_unique_id())
 	if not mic or not prefs["Voice chat"]: return
 	if not testing and (muted or not net.connected or not net.code):
 		mute(true)
+		return
+	switch_channel(capture_channel())
+	if not channel:
+		tap.clear_buffer()
 		return
 	var rate=AudioServer.get_mix_rate()/16000.
 	var count=tap.get_frames_available()
 	if count<2: return
 	if count>AudioServer.get_mix_rate()*.105:
 		tap.clear_buffer()
-		return
-	var radio=net.world!=null and Input.is_key_pressed(prefs.Transmit)
-	var held=Input.is_key_pressed(prefs.Talk) or radio
-	if not testing and (editing or ending or muted or (net.world and not held and not prefs["Voice activation"])):
-		tap.clear_buffer()
 		waveform.clear()
 		resample=0.
-		tail=0
 		return
+	var radio=channel==2
 	var frames=tap.get_buffer(count)
 	while int(resample)<count:
 		var frame=frames[int(resample)]
@@ -179,31 +218,35 @@ func measure(id,samples):
 		power+=a*a
 		var j=int(i*14./samples.size())
 		bars[j]=maxf(bars[j],a)
-	if id==0 and sqrt(power/samples.size())<prefs.Threshold: return false
 	meters[id]=[Time.get_ticks_msec(),bars]
-	return true
+	return sqrt(power/samples.size())>=prefs.Threshold
 
 func transmit(samples,radio):
-	if measure(0,samples): tail=6
-	elif tail<=0: return
-	else: tail-=1
-	if testing or muted or not net.connected or not net.code: return
+	var speech=measure(0,samples)
+	if testing or muted or not prefs["Voice chat"] or not net.connected or not net.code or editing: return
+	# Threshold applies only to hands-free activation. Explicit PTT and an
+	# unmuted private lobby must work even with a quiet WASAPI input.
+	var ptt=radio or (net.world and Input.is_key_pressed(prefs.Talk))
+	if speech: tail=8
+	elif not ptt and prefs["Voice activation"]:
+		if tail==0: return
+		tail-=1
+	var peak=0.
+	for value in samples: peak=maxf(peak,absf(value))
+	var target=clampf(.78/maxf(peak,.001),1.,6.)
+	speech_gain=minf(target,lerpf(speech_gain,target,.18))
 	var bytes=PackedByteArray()
 	bytes.resize(320)
 	for i in 320:
-		var a=samples[i]
+		var a=clampf(samples[i]*speech_gain,-1.,1.)
 		bytes[i]=128+roundi(signf(a)*log(1.+255.*absf(a))*22.9)
-	var id=multiplayer.get_unique_id()
-	if radio:
-		if not radios.has(id): sound("clicky_button_1.wav",-16,"Radio")
-		radios[id]=true
-	else: radios.erase(id)
+	sent=true
 	send_frame.rpc_id(1,net.epoch if net.world else -1,radio,bytes)
 
 @rpc("any_peer","call_remote","unreliable_ordered",2)
 func send_frame(serial:int,radio:bool,data:PackedByteArray):
 	var id=multiplayer.get_remote_sender_id()
-	if not net.dedicated or data.size()!=320 or not net.party.has(id): return
+	if not net.dedicated or data.size() not in [0,320] or not net.party.has(id): return
 	var now=Time.get_ticks_msec()
 	var credit=limits.get(id,[now,6.])
 	credit[1]=minf(8.,credit[1]+(now-credit[0])*.052)
@@ -223,9 +266,13 @@ func send_frame(serial:int,radio:bool,data:PackedByteArray):
 
 @rpc("authority","call_remote","unreliable_ordered",2)
 func hear(serial:int,id:int,radio:bool,data:PackedByteArray):
-	if net.dedicated or not prefs["Voice chat"] or blocked.has(id) or not net.party.has(id) or data.size()!=320: return
+	if net.dedicated or not prefs["Voice chat"] or blocked.has(id) or not net.party.has(id) or data.size() not in [0,320]: return
 	var room=net.world
 	if serial!=(net.epoch if room else -1) or (room and not room.actors.has(id)): return
+	if data.is_empty():
+		if radios.has(id): sound("clicky_button_1.wav",-18,"Radio")
+		forget(id)
+		return
 	if not is_instance_valid(speakers.get(id)) or radios.has(id)!=radio:
 		forget(id)
 		var out
@@ -243,7 +290,7 @@ func hear(serial:int,id:int,radio:bool,data:PackedByteArray):
 			radios[id]=true
 		var gen=AudioStreamGenerator.new()
 		gen.mix_rate=16000
-		gen.buffer_length=.16
+		gen.buffer_length=.22
 		out.stream=gen
 		out.set_meta("filter",[0.,0.,0.])
 		out.play()
@@ -272,13 +319,13 @@ func hear(serial:int,id:int,radio:bool,data:PackedByteArray):
 	var output=player.get_stream_playback()
 	if output and output.can_push_buffer(320): output.push_buffer(audio)
 
-func sound(file,db=-12.,channel="vfx",place=null):
+func sound(file,db=-12.,output_bus="vfx",place=null):
 	if net.dedicated: return
 	var out
 	if place==null: out=AudioStreamPlayer.new()
 	else: out=AudioStreamPlayer3D.new()
 	out.set_meta("one_shot",true)
-	out.bus=channel
+	out.bus=output_bus
 	if not clips.has(file): clips[file]=load(DIR+file)
 	out.stream=clips[file]
 	out.volume_db=db

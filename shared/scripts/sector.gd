@@ -77,7 +77,7 @@ func _physics_process(delta: float):
 		pair[0].light_energy = pair[1]*(.15 if not steady and (t<.08 or (t>.22 and t<.29)) else 1.0)
 	if not server:
 		feedback = maxf(0,feedback-delta)
-		notes.text = "\n\n".join(history) if Input.is_key_pressed(KEY_TAB) else message if feedback>0 else ""
+		notes.text = message if feedback>0 else ""
 	if coop_round and not server: return
 	if not started:
 		for actor in crew():
@@ -103,7 +103,7 @@ func refresh_hud():
 		if d.sealed and collected.has(locks[id]):
 			d.sealed = false
 			for a in [d.action,d.get_node("Button/Interaction")]: a.title = "Open door"
-	hud.text = objective()+"\n[TAB]  Review files" if history else objective()
+	hud.text = objective()
 
 func feedback_at(at: Vector3):
 	if click:

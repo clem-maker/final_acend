@@ -43,6 +43,7 @@ var added_effect=false
 var online=false
 var timer=0.
 var doc
+var mission
 
 func setup(world,stage,num,local):
 	net=get_node("/root/Coop")
@@ -149,6 +150,9 @@ func setup(world,stage,num,local):
 	doc.modulate=Color("ffcd90")
 	boxes[0].add_child(doc)
 	doc.position.y=.24
+	mission=load("res://shared/coop/mission.gd").new()
+	add_child(mission)
+	mission.setup.call_deferred(self)
 
 func decorate(a):
 	if net.dedicated: return
@@ -207,6 +211,8 @@ func hit(a):
 	if a.station:
 		a.station.release(a)
 		net.broadcast("view",[a.peer_id,true])
+	room.controls.erase(a.peer_id)
+	room.presses.erase(a.peer_id)
 	a.down=true
 	a.is_sprinting=false
 	cancel(a)
@@ -332,7 +338,7 @@ func _physics_process(dt):
 	if me.down: info="DOWN   /   Waiting for first aid"
 	elif me.rescuing: info="TREATING    "+str(int(me.care*100))+"%    /    Hold E"
 	elif patient: info="Hold E    /    Revive" if net.stock.get(me.peer_id,0) else "First aid kit needed"
-	elif label_time>0 or Input.is_key_pressed(KEY_TAB) and (not floor_id or me.global_position.distance_to(boxes[0].global_position)<3.): info=LOGS[floor_id]
+	elif label_time>0: info=LOGS[floor_id]
 	elif nearby(me)>=0 and not me.station: info="[E]    First aid kit"
 	elif online:
 		info="KITS   "+str(net.stock.get(me.peer_id,0))+"     /     "+("MIC OFF" if net.voice.muted else "RADIO" if net.voice.radios.has(me.peer_id) else "MIC ON")+"    ·    F9"
