@@ -1,32 +1,39 @@
 [gd_scene format=3 uid="uid://do81b2u807ijw"]
 
-[ext_resource type="Script" path="res://shared/scripts/atmosphere.gd" id="detail"]
 [ext_resource type="PackedScene" uid="uid://jh8o4ehtnfke" path="res://shared/scenes/player.tscn" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://c1v8sfippa820" path="res://shared/scenes/fall_zone.tscn" id="3_sugp2"]
 [ext_resource type="PackedScene" uid="uid://cuaop8pdtmigg" path="res://shared/scenes/elevator.tscn" id="4_tefeu"]
 [ext_resource type="PackedScene" path="res://shared/scenes/flashlight_pickup.tscn" id="5_pickup"]
 [ext_resource type="PackedScene" path="res://shared/scenes/equipment_case.tscn" id="6_case"]
-[ext_resource type="Script" path="res://levels/ASCEND_Level_01/scripts/floor.gd" id="logic"]
-[ext_resource type="PackedScene" path="res://levels/ASCEND_Level_01/scenes/layout.tscn" id="layout"]
+[ext_resource type="Script" uid="uid://6gg3y5albq2y" path="res://shared/scripts/atmosphere.gd" id="detail"]
 [ext_resource type="PackedScene" path="res://levels/ASCEND_Level_01/scenes/monster.tscn" id="hunter"]
+[ext_resource type="PackedScene" path="res://levels/ASCEND_Level_01/scenes/layout.tscn" id="layout"]
+[ext_resource type="Script" uid="uid://bkxsbyjcbaah1" path="res://levels/ASCEND_Level_01/scripts/floor.gd" id="logic"]
 
 [sub_resource type="Environment" id="Environment_jyhfs"]
 background_mode = 1
-background_color = Color(0.009,0.014,0.017,1)
+background_color = Color(0.009, 0.014, 0.017, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.36,0.47,0.54,1)
-ambient_light_energy = 0.16
-tonemap_mode = 2
+ambient_light_color = Color(0.36, 0.47, 0.54, 1)
+ambient_light_energy = 0.1
+tonemap_mode = 3
+ssr_enabled = true
 ssao_enabled = true
 ssao_radius = 0.85
+ssil_enabled = true
+sdfgi_enabled = true
 glow_enabled = true
 glow_intensity = 0.45
 fog_enabled = true
-fog_light_color = Color(0.16,0.24,0.28,1)
+fog_light_color = Color(0.16, 0.24, 0.28, 1)
 fog_density = 0.007
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.003
+volumetric_fog_density = 0.03
 volumetric_fog_length = 28.0
+adjustment_enabled = true
+adjustment_brightness = 0.8
+adjustment_contrast = 1.05
+
 [node name="level_1" type="Node3D" unique_id=1069385212]
 script = ExtResource("logic")
 metadata/_tc_uuid = "1775181212519146509"
@@ -54,36 +61,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, 0)
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=282652845]
 environment = SubResource("Environment_jyhfs")
 
-[node name="Office" parent="." instance=ExtResource("layout")]
+[node name="Office" parent="." unique_id=2038367622 instance=ExtResource("layout")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 
-[node name="Hunter" parent="." instance=ExtResource("hunter")]
-position = Vector3(-16, 0.26, 16)
+[node name="Hunter" parent="." unique_id=1467549756 instance=ExtResource("hunter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.26, 16)
 
-[node name="Display" type="CanvasLayer" parent="."]
+[node name="Display" type="CanvasLayer" parent="." unique_id=788159890]
 layer = 3
 
-[node name="Objective" type="Label" parent="Display"]
-offset_left = 32
-offset_top = 30
-theme_override_colors/font_color = Color(0.81,0.88,0.86,1)
-theme_override_colors/font_shadow_color = Color(0,0,0,1)
+[node name="Objective" type="Label" parent="Display" unique_id=1504695913]
+offset_left = 32.0
+offset_top = 30.0
+theme_override_colors/font_color = Color(0.81, 0.88, 0.86, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 16
 
-[node name="Result" type="Label" parent="Display"]
+[node name="Result" type="Label" parent="Display" unique_id=1470501387]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 23
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 23
 
-[connection signal="body_entered" from="fall_zone" to="Player" method="_on_fall_zone_body_entered"]
-
-[node name="Patina" type="Node3D" parent="."]
+[node name="Patina" type="Node3D" parent="." unique_id=1209916601]
 script = ExtResource("detail")
 floor_id = 1
 
-[node name="Structure" type="NavigationRegion3D" parent="Patina"]
-[node name="Visuals" type="Node3D" parent="Patina"]
+[node name="Structure" type="NavigationRegion3D" parent="Patina" unique_id=194120192]
+
+[node name="Visuals" type="Node3D" parent="Patina" unique_id=1211603798]
+
+[connection signal="body_entered" from="fall_zone" to="Player" method="_on_fall_zone_body_entered"]
